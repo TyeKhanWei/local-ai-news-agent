@@ -1,0 +1,42 @@
+# AI Workspace
+
+A personal AI workspace that runs on local models on a 16 GB MacBook Air. It is built in phases, each one a tool for daily use: an AI news digest, question answering over saved articles (RAG), a fine-tuned small model, a stock research helper and a personal agent.
+
+The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions and their reasons are in [docs/decisions.md](docs/decisions.md).
+
+## Status
+
+Phase 0, setup. The tools and the project skeleton are in place. There is no feature code yet.
+
+## Setup
+
+Requires macOS on Apple Silicon, [Homebrew](https://brew.sh), and about 8 GB of free disk space per model.
+
+```bash
+brew install uv ollama
+brew services start ollama
+ollama pull qwen3.5:9b
+uv sync
+```
+
+`uv sync` installs the right Python version and every dependency into `.venv/`.
+
+## Checks
+
+```bash
+scripts/check.sh
+```
+
+This runs the formatter and linter (ruff), the unused-code finder (vulture) and the tests (pytest). Everything must pass before a task counts as done.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/ai_workspace/` | The Python package. Shared code will live in `core/`, each tool in its own subpackage. |
+| `tests/` | Tests, mirroring `src/` |
+| `scripts/` | Small commands run by hand |
+| `docs/decisions.md` | Dated design decisions |
+| `.claude/` | Settings, hooks and skills for working on this project with Claude Code |
+
+Model files are not part of this repository. Ollama keeps them in `~/.ollama/models`.

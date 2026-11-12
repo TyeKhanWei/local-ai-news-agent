@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets: real values never go into Git (see CLAUDE.md)
+.env
+.env.*
+!.env.example
+
+# Downloaded and generated data: database, articles, embeddings
+data/
+
+# Claude Code: personal settings stay on this machine
+.claude/settings.local.json
+
+# macOS
+.DS_Store
