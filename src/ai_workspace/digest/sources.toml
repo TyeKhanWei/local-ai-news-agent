@@ -1,0 +1,98 @@
+# News sources for the daily digest.
+#
+# Each source is an RSS or Atom feed: a file the site publishes that lists its newest posts.
+# To add a source, copy a block and change the two values. To drop one, delete its block.
+# Posting volumes were measured on 2026-11-13.
+
+# --- AI labs and tools ---
+
+# Product and model announcements. About 17 posts a week; the feed has only a teaser.
+[[source]]
+name = "OpenAI news"
+url = "https://openai.com/news/rss.xml"
+
+# Gemini and Google research news. About 7 posts a week; short teaser.
+[[source]]
+name = "Google AI blog"
+url = "https://blog.google/technology/ai/rss/"
+
+# Open models, datasets and tools. About 9 posts a week; title only.
+[[source]]
+name = "Hugging Face blog"
+url = "https://huggingface.co/blog/feed.xml"
+
+# The tool that runs the local models. About 2 posts a month.
+[[source]]
+name = "Ollama blog"
+url = "https://ollama.com/blog/rss.xml"
+
+# Microsoft's AI stories. About 1 post a week.
+[[source]]
+name = "Microsoft AI news"
+url = "https://news.microsoft.com/source/topics/ai/feed/"
+
+# Meta company news, including Meta AI. About 4 posts a week; full text.
+[[source]]
+name = "Meta newsroom"
+url = "https://about.fb.com/feed/"
+
+# --- Developer and agent infrastructure ---
+
+# Workflow automation. About 5 posts a week; full text.
+[[source]]
+name = "n8n blog"
+url = "https://blog.n8n.io/rss/"
+
+# Agent orchestration: LangChain and LangGraph. About 11 posts a week; teaser only.
+[[source]]
+name = "LangChain blog"
+url = "https://www.langchain.com/blog/rss.xml"
+
+# --- AI news sites ---
+
+# Careful reporting with context. About 19 posts a week; excerpt.
+[[source]]
+name = "Ars Technica AI"
+url = "https://arstechnica.com/ai/feed/"
+
+# Longer analysis. About 7 posts a week; full text.
+[[source]]
+name = "MIT Technology Review AI"
+url = "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+
+# A site that covers only AI news. About 64 posts a week; summary.
+[[source]]
+name = "The Decoder"
+url = "https://the-decoder.com/feed/"
+
+# Startups, funding and product launches. About 140 posts a week; teaser only.
+[[source]]
+name = "TechCrunch AI"
+url = "https://techcrunch.com/category/artificial-intelligence/feed/"
+
+# --- Engineers and newsletters ---
+
+# Short daily notes on new models and LLM tools. About 18 posts a week; full text.
+[[source]]
+name = "Simon Willison"
+url = "https://simonwillison.net/atom/everything/"
+
+# A weekly roundup that catches what the daily sources missed.
+[[source]]
+name = "Last Week in AI"
+url = "https://lastweekin.ai/feed"
+
+# AI engineering news and interviews. About 14 posts a week; very long posts.
+[[source]]
+name = "Latent Space"
+url = "https://www.latent.space/feed"
+
+# Research and policy, once a week; long posts.
+[[source]]
+name = "Import AI"
+url = "https://importai.substack.com/feed"
+
+# --- Wanted, but no feed exists (checked 2026-11-13) ---
+#
+# Anthropic, xAI (Grok) and Glasshand publish no feed, and Meta's AI blog has none of its own.
+# Their news reaches the digest through the news sites above.

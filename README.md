@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, is next.
+Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: its 16 news sources are chosen.
 
 ## Setup
 
