@@ -1,0 +1,30 @@
+import io
+import json
+
+from ai_workspace.core import config, llm
+
+
+def test_chat_sends_the_prompt_and_returns_the_reply(monkeypatch):
+    """chat() posts one user message to the model and returns the answer text.
+
+    A fake stands in for the network call, so the test needs no running model.
+    """
+    sent = {}
+
+    def fake_urlopen(request, timeout):
+        sent["url"] = request.full_url
+        sent["body"] = json.loads(request.data)
+        sent["timeout"] = timeout
+        reply = {"choices": [{"message": {"role": "assistant", "content": "144"}}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+
+    assert llm.chat("What is 12 times 12?") == "144"
+    assert sent["url"] == f"http://{config.OLLAMA_HOST}/v1/chat/completions"
+    assert sent["body"] == {
+        "model": config.MODEL,
+        "reasoning_effort": config.REASONING_EFFORT,
+        "messages": [{"role": "user", "content": "What is 12 times 12?"}],
+    }
+    assert sent["timeout"] == config.REQUEST_TIMEOUT_SECONDS

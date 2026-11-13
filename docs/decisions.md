@@ -8,3 +8,6 @@ One dated line per decision, with the reason. Newest at the bottom.
 - 2026-11-12 — Python 3.14, managed by uv. It is the second-newest release, and the libraries planned for later phases (mlx, torch, numpy) publish builds for it.
 - 2026-11-12 — ruff, vulture and pytest as project dependencies, run through `scripts/check.sh`. The versions are pinned in `uv.lock`, so a fresh clone gets the same checks.
 - 2026-11-12 — The GitHub repository stays private for now. It is treated as public from the first commit, so it can be opened later without any cleanup.
+- 2026-11-13 — Model calls use Python's standard library (`urllib`), not a client package. The request is one small JSON message, and writing it by hand shows how the API works. The address is fixed to `http://` in code, because `urllib` can also open local files.
+- 2026-11-13 — `qwen3.5:9b` is the model in use for now. Either model can be set in `core/config.py`, and the comparison on real articles will decide.
+- 2026-11-13 — The models' thinking step is off (`REASONING_EFFORT = "none"`). On one two-sentence question it cut the time from 40 s to 4 s on `gemma4:12b` and from 31 s to 2 s on `qwen3.5:9b`. The effect on answer quality is not measured yet.

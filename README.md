@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Phase 0, setup. The tools and the project skeleton are in place. There is no feature code yet.
+Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, is next.
 
 ## Setup
 
@@ -21,6 +21,14 @@ uv sync
 
 `uv sync` installs the right Python version and every dependency into `.venv/`.
 
+## Try it
+
+```bash
+uv run scripts/ask.py "In two sentences, what is retrieval-augmented generation?"
+```
+
+The answer comes from the model named in `src/ai_workspace/core/config.py`, running on this Mac through Ollama.
+
 ## Checks
 
 ```bash
@@ -33,7 +41,7 @@ This runs the formatter and linter (ruff), the unused-code finder (vulture) and 
 
 | Path | Contents |
 |---|---|
-| `src/ai_workspace/` | The Python package. Shared code will live in `core/`, each tool in its own subpackage. |
+| `src/ai_workspace/` | The Python package. Shared code lives in `core/`; each tool will get its own subpackage. |
 | `tests/` | Tests, mirroring `src/` |
 | `scripts/` | Small commands run by hand |
 | `docs/decisions.md` | Dated design decisions |

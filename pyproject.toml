@@ -32,8 +32,13 @@ ignore = ["E501"]  # the formatter wraps code; long prompt strings are allowed
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.pyright]
+# Tell the type checker to use this project's environment, so it can find installed packages.
+venvPath = "."
+venv = ".venv"
+
 [tool.vulture]
-paths = ["src", "tests"]
+paths = ["src", "tests", "scripts"]
 min_confidence = 60  # 60 is the level at which unused functions and classes are reported
 
 [dependency-groups]
