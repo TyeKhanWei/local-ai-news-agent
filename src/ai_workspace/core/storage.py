@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS digest_items (
     url TEXT PRIMARY KEY REFERENCES articles (url),
     digest_date TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sent_digests (
+    digest_date TEXT PRIMARY KEY,
+    sent_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
@@ -133,3 +137,19 @@ def claim_posts_for_digest(
         (model, digest_date),
     )
     return [(Article(*row[:5]), row[5]) for row in rows]
+
+
+def digest_was_sent(database: sqlite3.Connection, digest_date: str) -> bool:
+    """Say whether the digest of the given day has already been delivered."""
+    row = database.execute(
+        "SELECT 1 FROM sent_digests WHERE digest_date = ?", (digest_date,)
+    ).fetchone()
+    return row is not None
+
+
+def mark_digest_sent(database: sqlite3.Connection, digest_date: str) -> None:
+    """Record that the digest of the given day has been delivered."""
+    database.execute(
+        "INSERT INTO sent_digests (digest_date) VALUES (?)", (digest_date,)
+    )
+    database.commit()

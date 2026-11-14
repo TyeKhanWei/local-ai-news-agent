@@ -100,7 +100,7 @@ def test_download_uses_the_timeout_and_the_size_limit(monkeypatch):
     monkeypatch.setattr(feeds._https_only, "open", fake_open)
 
     assert feeds.download("https://example.com/feed") == b"x" * 10
-    assert opened == [("https://example.com/feed", config.FEED_TIMEOUT_SECONDS)]
+    assert opened == [("https://example.com/feed", config.WEB_TIMEOUT_SECONDS)]
 
 
 def test_every_source_has_a_name_and_an_https_address():

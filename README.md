@@ -47,6 +47,12 @@ uv run scripts/build_digest.py
 
 This writes today's digest to `data/digests/`, grouped by source. Each post appears in one day's digest only, and running it again on the same day gives the same file.
 
+```bash
+uv run scripts/send_digest.py
+```
+
+This sends today's digest to a Discord channel, split into messages Discord accepts. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once.
+
 ## Checks
 
 ```bash

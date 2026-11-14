@@ -1,5 +1,6 @@
 from contextlib import closing
 
+from ai_workspace.core import storage
 from ai_workspace.core.storage import (
     Article,
     articles_without_summary,
@@ -108,3 +109,12 @@ def test_posts_older_than_the_given_time_are_not_claimed(database):
     )
 
     assert posts == []
+
+
+def test_a_digest_counts_as_sent_only_after_it_is_marked(database):
+    assert not storage.digest_was_sent(database, "2026-11-14")
+
+    storage.mark_digest_sent(database, "2026-11-14")
+
+    assert storage.digest_was_sent(database, "2026-11-14")
+    assert not storage.digest_was_sent(database, "2026-11-15")

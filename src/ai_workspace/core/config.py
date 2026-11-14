@@ -2,8 +2,24 @@
 
 from pathlib import Path
 
+
+def read_env_file(path: Path) -> dict[str, str]:
+    """Read NAME=value lines from a .env file. Secrets live there, outside Git."""
+    if not path.exists():
+        return {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    pairs = (
+        line.split("=", 1)
+        for line in lines
+        if "=" in line and not line.lstrip().startswith("#")
+    )
+    return {name.strip(): value.strip() for name, value in pairs}
+
+
+PROJECT_DIR = Path(__file__).resolve().parents[3]
+
 # The data folder sits in the project folder, next to src/. It is kept out of Git.
-DATA_DIR = Path(__file__).resolve().parents[3] / "data"
+DATA_DIR = PROJECT_DIR / "data"
 DATABASE_PATH = DATA_DIR / "news.db"
 DIGEST_DIR = DATA_DIR / "digests"
 
@@ -12,9 +28,9 @@ MODEL = "qwen3.5:9b"
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
-FEED_TIMEOUT_SECONDS = 30
+WEB_TIMEOUT_SECONDS = 30
 FEED_MAX_BYTES = 10_000_000
-FEED_USER_AGENT = "Mozilla/5.0 (compatible; feed-reader/0.1)"
+WEB_USER_AGENT = "Mozilla/5.0 (compatible; feed-reader/0.1)"
 
 # Only posts this recent are summarized and put into a digest.
 RECENT_DAYS = 2
@@ -22,3 +38,8 @@ RECENT_DAYS = 2
 SUMMARY_MIN_CHARS = 500
 # About 1,650 tokens, well inside the 4,096 the model reads at once.
 SUMMARY_MAX_CHARS = 6000
+
+# The secret address of the Discord webhook that receives the digest, from .env.
+DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")
+# The wait between two messages, which keeps the sender inside Discord's rate limit.
+DISCORD_PAUSE_SECONDS = 1

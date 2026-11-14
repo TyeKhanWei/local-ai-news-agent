@@ -28,7 +28,7 @@ for _handler in (
     urllib.request.UnknownHandler,
 ):
     _https_only.add_handler(_handler())
-_https_only.addheaders = [("User-Agent", config.FEED_USER_AGENT)]
+_https_only.addheaders = [("User-Agent", config.WEB_USER_AGENT)]
 
 
 def load_sources() -> list[dict[str, str]]:
@@ -39,7 +39,7 @@ def load_sources() -> list[dict[str, str]]:
 
 def download(url: str) -> bytes:
     """Fetch one feed and return its raw contents."""
-    with _https_only.open(url, timeout=config.FEED_TIMEOUT_SECONDS) as response:
+    with _https_only.open(url, timeout=config.WEB_TIMEOUT_SECONDS) as response:
         return response.read(config.FEED_MAX_BYTES)
 
 
@@ -101,14 +101,12 @@ def _in_utc(text: str | None) -> str | None:
     if not text:
         return None
     try:
-        moment = parsedate_to_datetime(
-            text.strip()
-        )  # RSS: "Fri, 13 Nov 2026 08:30:00 +0800"
+        # RSS writes dates like "Fri, 13 Nov 2026 08:30:00 +0800".
+        moment = parsedate_to_datetime(text.strip())
     except ValueError:
         try:
-            moment = datetime.fromisoformat(
-                text.strip()
-            )  # Atom: "2026-11-13T00:30:00Z"
+            # Atom writes dates like "2026-11-13T00:30:00Z".
+            moment = datetime.fromisoformat(text.strip())
         except ValueError:
             return None
     if moment.tzinfo is None:
