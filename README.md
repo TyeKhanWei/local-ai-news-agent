@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: its 16 news sources are chosen.
+Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: a script fetches the posts from 16 news sources into a local database.
 
 ## Setup
 
@@ -29,6 +29,12 @@ uv run scripts/ask.py "In two sentences, what is retrieval-augmented generation?
 
 The answer comes from the model named in `src/ai_workspace/core/config.py`, running on this Mac through Ollama.
 
+```bash
+uv run scripts/fetch_news.py
+```
+
+This reads every source listed in `src/ai_workspace/digest/sources.toml` and saves the posts it has not seen before in `data/news.db`. Running it again saves nothing twice.
+
 ## Checks
 
 ```bash
@@ -44,6 +50,7 @@ This runs the formatter and linter (ruff), the unused-code finder (vulture) and 
 | `src/ai_workspace/` | The Python package. Shared code lives in `core/`; each tool will get its own subpackage. |
 | `tests/` | Tests, mirroring `src/` |
 | `scripts/` | Small commands run by hand |
+| `data/` | The local database of saved articles. Created on first run and kept out of Git. |
 | `docs/decisions.md` | Dated design decisions |
 | `.claude/` | Settings, hooks and skills for working on this project with Claude Code |
 
