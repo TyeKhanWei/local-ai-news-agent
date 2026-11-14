@@ -40,7 +40,10 @@ venv = ".venv"
 [tool.vulture]
 paths = ["src", "tests", "scripts"]
 min_confidence = 60  # 60 is the level at which unused functions and classes are reported
-ignore_names = ["addheaders"]  # set on the HTTPS opener in digest/feeds.py; urllib reads it, our code does not
+# Names the standard library dictates and our code never reads: the header list on the
+# HTTPS opener in digest/feeds.py, and the HTML parser callbacks and their arguments
+# in digest/summarize.py.
+ignore_names = ["addheaders", "handle_*", "attrs"]
 
 [dependency-groups]
 dev = [

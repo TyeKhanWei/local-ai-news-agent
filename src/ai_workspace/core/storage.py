@@ -17,9 +17,20 @@ class Article:
 
 
 def open_database(path: Path) -> sqlite3.Connection:
-    """Open the database file, creating it and its table on first use."""
+    """Open the database file, creating it and its tables on first use."""
     path.parent.mkdir(parents=True, exist_ok=True)
     database = sqlite3.connect(path)
+    database.execute(
+        """
+        CREATE TABLE IF NOT EXISTS summaries (
+            url TEXT NOT NULL REFERENCES articles (url),
+            model TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            PRIMARY KEY (url, model)
+        )
+        """
+    )
     database.execute(
         """
         CREATE TABLE IF NOT EXISTS articles (
@@ -57,3 +68,36 @@ def save_new_articles(database: sqlite3.Connection, articles: list[Article]) -> 
     )
     database.commit()
     return database.total_changes - before
+
+
+def articles_without_summary(
+    database: sqlite3.Connection, since: str, model: str
+) -> list[Article]:
+    """Return the articles published since the given time that this model has not summarized.
+
+    The time is ISO 8601 in UTC, the same form the published column uses.
+    """
+    rows = database.execute(
+        """
+        SELECT source, url, title, published, content
+        FROM articles
+        WHERE published >= ?
+          AND url NOT IN (SELECT url FROM summaries WHERE model = ?)
+        ORDER BY published
+        """,
+        (since, model),
+    )
+    return [
+        Article(*row) for row in rows
+    ]  # the columns above are in Article's field order
+
+
+def save_summary(
+    database: sqlite3.Connection, url: str, model: str, summary: str
+) -> None:
+    """Save one model's summary of one article."""
+    database.execute(
+        "INSERT INTO summaries (url, model, summary) VALUES (?, ?, ?)",
+        (url, model, summary),
+    )
+    database.commit()

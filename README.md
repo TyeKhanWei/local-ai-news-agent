@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: a script fetches the posts from 16 news sources into a local database.
+Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: scripts fetch the posts from 16 news sources into a local database and have the local model summarize the recent ones.
 
 ## Setup
 
@@ -34,6 +34,12 @@ uv run scripts/fetch_news.py
 ```
 
 This reads every source listed in `src/ai_workspace/digest/sources.toml` and saves the posts it has not seen before in `data/news.db`. Running it again saves nothing twice.
+
+```bash
+uv run scripts/summarize_news.py
+```
+
+This has the local model write a two-sentence summary of each post from the last two days that has enough text to need one. Summaries are saved, so a post is never summarized twice.
 
 ## Checks
 
