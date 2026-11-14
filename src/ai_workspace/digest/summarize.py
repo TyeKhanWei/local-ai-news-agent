@@ -68,11 +68,19 @@ class _TextCollector(HTMLParser):
 
 
 def plain_text(html: str) -> str:
-    """Return the words of an HTML fragment, without tags, scripts or extra spaces."""
+    """Return the words of an HTML fragment, without tags, scripts or extra spaces.
+
+    Many feeds end a post with "The post <title> appeared first on <site>." That line is dropped.
+    """
     collector = _TextCollector()
     collector.feed(html)
     collector.close()
-    return " ".join("".join(collector.pieces).split())
+    text = " ".join("".join(collector.pieces).split())
+    for opening in ("The post ", "The article "):
+        body, found, rest = text.rpartition(opening)
+        if found and " appeared first on " in rest and rest.endswith("."):
+            return body.rstrip()
+    return text
 
 
 def summarize_news(database: sqlite3.Connection) -> Iterator[tuple[Article, str]]:
@@ -80,7 +88,7 @@ def summarize_news(database: sqlite3.Connection) -> Iterator[tuple[Article, str]
 
     Each summary is saved as soon as it is written, so an interrupted run loses nothing.
     """
-    since = datetime.now(UTC) - timedelta(days=config.SUMMARY_WINDOW_DAYS)
+    since = datetime.now(UTC) - timedelta(days=config.RECENT_DAYS)
     waiting = articles_without_summary(
         database, since.isoformat(timespec="seconds"), config.MODEL
     )

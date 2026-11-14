@@ -41,6 +41,12 @@ uv run scripts/summarize_news.py
 
 This has the local model write a two-sentence summary of each post from the last two days that has enough text to need one. Summaries are saved, so a post is never summarized twice.
 
+```bash
+uv run scripts/build_digest.py
+```
+
+This writes today's digest to `data/digests/`, grouped by source. Each post appears in one day's digest only, and running it again on the same day gives the same file.
+
 ## Checks
 
 ```bash

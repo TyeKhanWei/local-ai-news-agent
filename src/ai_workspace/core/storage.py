@@ -16,33 +16,35 @@ class Article:
     content: str
 
 
+# Every table in the database. An article's web address ties the three together.
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS articles (
+    url TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    title TEXT NOT NULL,
+    published TEXT,
+    content TEXT NOT NULL,
+    fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS summaries (
+    url TEXT NOT NULL REFERENCES articles (url),
+    model TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (url, model)
+);
+CREATE TABLE IF NOT EXISTS digest_items (
+    url TEXT PRIMARY KEY REFERENCES articles (url),
+    digest_date TEXT NOT NULL
+);
+"""
+
+
 def open_database(path: Path) -> sqlite3.Connection:
     """Open the database file, creating it and its tables on first use."""
     path.parent.mkdir(parents=True, exist_ok=True)
     database = sqlite3.connect(path)
-    database.execute(
-        """
-        CREATE TABLE IF NOT EXISTS summaries (
-            url TEXT NOT NULL REFERENCES articles (url),
-            model TEXT NOT NULL,
-            summary TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT (datetime('now')),
-            PRIMARY KEY (url, model)
-        )
-        """
-    )
-    database.execute(
-        """
-        CREATE TABLE IF NOT EXISTS articles (
-            url TEXT PRIMARY KEY,
-            source TEXT NOT NULL,
-            title TEXT NOT NULL,
-            published TEXT,
-            content TEXT NOT NULL,
-            fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
-        )
-        """
-    )
+    database.executescript(SCHEMA)
     return database
 
 
@@ -87,9 +89,8 @@ def articles_without_summary(
         """,
         (since, model),
     )
-    return [
-        Article(*row) for row in rows
-    ]  # the columns above are in Article's field order
+    # The columns are selected in the order of Article's fields.
+    return [Article(*row) for row in rows]
 
 
 def save_summary(
@@ -101,3 +102,34 @@ def save_summary(
         (url, model, summary),
     )
     database.commit()
+
+
+def claim_posts_for_digest(
+    database: sqlite3.Connection, digest_date: str, since: str, model: str
+) -> list[tuple[Article, str | None]]:
+    """Return the posts of one day's digest, newest first, each with this model's summary if it has one.
+
+    A post published since the given time that is in no digest yet joins this one.
+    A post stays in the digest it joined, so asking again for the same date gives the same posts.
+    """
+    database.execute(
+        """
+        INSERT INTO digest_items (url, digest_date)
+        SELECT url, ? FROM articles
+        WHERE published >= ? AND url NOT IN (SELECT url FROM digest_items)
+        """,
+        (digest_date, since),
+    )
+    database.commit()
+    rows = database.execute(
+        """
+        SELECT a.source, a.url, a.title, a.published, a.content, s.summary
+        FROM digest_items d
+        JOIN articles a ON a.url = d.url
+        LEFT JOIN summaries s ON s.url = a.url AND s.model = ?
+        WHERE d.digest_date = ?
+        ORDER BY a.published DESC
+        """,
+        (model, digest_date),
+    )
+    return [(Article(*row[:5]), row[5]) for row in rows]

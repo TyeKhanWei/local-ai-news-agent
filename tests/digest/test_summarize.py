@@ -36,6 +36,23 @@ def test_plain_text_drops_scripts_and_styles():
     assert summarize.plain_text(html) == "Kept."
 
 
+def test_plain_text_drops_the_line_a_feed_adds_after_the_post():
+    html = (
+        "<p>The real teaser.</p>"
+        '<p>The article <a href="https://example.com/a">A title</a> appeared first on'
+        ' <a href="https://example.com">Example</a>.</p>'
+    )
+
+    assert summarize.plain_text(html) == "The real teaser."
+
+
+def test_plain_text_keeps_an_ordinary_sentence_that_starts_the_same_way():
+    assert (
+        summarize.plain_text("<p>The post office reopened.</p>")
+        == "The post office reopened."
+    )
+
+
 def test_a_recent_article_with_enough_text_is_summarized_once(monkeypatch, database):
     prompts = []
 

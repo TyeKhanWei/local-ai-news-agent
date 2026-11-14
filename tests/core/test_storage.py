@@ -3,6 +3,7 @@ from contextlib import closing
 from ai_workspace.core.storage import (
     Article,
     articles_without_summary,
+    claim_posts_for_digest,
     open_database,
     save_new_articles,
     save_summary,
@@ -66,3 +67,44 @@ def test_a_summarized_article_is_no_longer_waiting_for_that_model(database):
 
     assert articles_without_summary(database, since, model="model-a") == []
     assert len(articles_without_summary(database, since, model="model-b")) == 1
+
+
+def test_recent_posts_are_claimed_for_a_digest_with_their_summaries(database):
+    plain = article("https://example.com/plain")
+    summarized = article(
+        "https://example.com/summarized", published="2026-11-13T09:00:00+00:00"
+    )
+    save_new_articles(database, [plain, summarized])
+    save_summary(database, summarized.url, "model-a", "A short summary.")
+
+    posts = claim_posts_for_digest(
+        database, "2026-11-14", since="2026-11-12T00:00:00+00:00", model="model-a"
+    )
+
+    assert posts == [(summarized, "A short summary."), (plain, None)]
+
+
+def test_a_post_goes_into_one_digest_only(database):
+    save_new_articles(database, [article("https://example.com/a")])
+    since = "2026-11-12T00:00:00+00:00"
+
+    first_day = claim_posts_for_digest(database, "2026-11-14", since, model="model-a")
+    next_day = claim_posts_for_digest(database, "2026-11-15", since, model="model-a")
+    first_day_again = claim_posts_for_digest(
+        database, "2026-11-14", since, model="model-a"
+    )
+
+    assert len(first_day) == 1
+    assert next_day == []
+    assert first_day_again == first_day
+
+
+def test_posts_older_than_the_given_time_are_not_claimed(database):
+    old = article("https://example.com/old", published="2026-11-01T00:00:00+00:00")
+    save_new_articles(database, [old])
+
+    posts = claim_posts_for_digest(
+        database, "2026-11-14", since="2026-11-12T00:00:00+00:00", model="model-a"
+    )
+
+    assert posts == []
