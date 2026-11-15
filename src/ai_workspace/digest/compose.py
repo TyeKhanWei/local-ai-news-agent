@@ -55,7 +55,9 @@ def render_digest(
 
 
 def _linked_title(article: Article) -> str:
-    label = (article.title or article.url).replace("[", "\\[").replace("]", "\\]")
+    # Square brackets inside a link's text break the link, and Discord shows a backslash
+    # escape as it is, so they become round brackets.
+    label = (article.title or article.url).replace("[", "(").replace("]", ")")
     return f"**[{label}](<{article.url}>)**"
 
 

@@ -70,10 +70,10 @@ def test_the_top_of_the_digest_gives_the_date_the_counts_and_the_model():
     assert "model-a" in digest
 
 
-def test_square_brackets_in_a_title_do_not_break_the_link():
+def test_square_brackets_in_a_title_become_round_so_the_link_survives():
     digest = render([(post(title="[News] A title"), None)])
 
-    assert "**[\\[News\\] A title](<https://example.com/a>)**" in digest
+    assert "**[(News) A title](<https://example.com/a>)**" in digest
 
 
 def test_a_post_without_a_title_is_shown_by_its_address():
