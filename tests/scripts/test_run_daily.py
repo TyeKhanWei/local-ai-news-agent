@@ -1,0 +1,58 @@
+import runpy
+from pathlib import Path
+
+import pytest
+
+from ai_workspace.core import config
+from ai_workspace.digest import compose, deliver, fetch, summarize
+
+SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
+
+
+@pytest.fixture
+def steps(monkeypatch, tmp_path):
+    """Replace the four steps with fakes that record the order they ran in."""
+    ran = []
+
+    def fake_fetch(database):
+        database.execute("SELECT 1")
+        ran.append("fetch")
+        return []
+
+    def fake_summarize(database):
+        database.execute("SELECT 1")
+        ran.append("summarize")
+        return iter(())
+
+    def fake_build(database, digest_date):
+        database.execute("SELECT 1")
+        ran.append("build")
+        return f"# AI news digest: {digest_date}\n"
+
+    def fake_send(messages):
+        ran.append(f"send {len(messages)}")
+
+    monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
+    monkeypatch.setattr(config, "DIGEST_DIR", tmp_path / "digests")
+    monkeypatch.setattr(fetch, "fetch_news", fake_fetch)
+    monkeypatch.setattr(summarize, "summarize_news", fake_summarize)
+    monkeypatch.setattr(compose, "build_digest", fake_build)
+    monkeypatch.setattr(deliver, "send_to_discord", fake_send)
+    return ran
+
+
+def test_the_four_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
+    monkeypatch.setattr(config, "DIGEST_EARLIEST_HOUR", 0)
+
+    runpy.run_path(SCRIPT, run_name="__main__")
+    runpy.run_path(SCRIPT, run_name="__main__")
+
+    assert steps == ["fetch", "summarize", "build", "send 1"]
+
+
+def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):
+    monkeypatch.setattr(config, "DIGEST_EARLIEST_HOUR", 24)
+
+    runpy.run_path(SCRIPT, run_name="__main__")
+
+    assert steps == []

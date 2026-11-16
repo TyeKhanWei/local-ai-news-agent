@@ -43,3 +43,5 @@ SUMMARY_MAX_CHARS = 6000
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")
 # The wait between two messages, which keeps the sender inside Discord's rate limit.
 DISCORD_PAUSE_SECONDS = 1
+# The automatic run sends the day's digest on its first start at or after this hour.
+DIGEST_EARLIEST_HOUR = 8

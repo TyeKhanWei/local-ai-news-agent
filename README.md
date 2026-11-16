@@ -53,6 +53,14 @@ uv run scripts/send_digest.py
 
 This sends today's digest to a Discord channel, split into messages Discord accepts. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once.
 
+## Automatic daily run
+
+```bash
+scripts/schedule.sh on
+```
+
+This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the four steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
+
 ## Checks
 
 ```bash
