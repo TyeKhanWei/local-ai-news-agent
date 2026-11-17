@@ -23,3 +23,16 @@ def chat(prompt: str) -> str:
     ) as response:
         reply = json.load(response)
     return reply["choices"][0]["message"]["content"]
+
+
+def unload() -> None:
+    """Ask Ollama to drop the model from memory now, instead of after its usual five minutes."""
+    body = {"model": config.MODEL, "keep_alive": 0}
+    urllib.request.urlopen(
+        urllib.request.Request(
+            f"http://{config.OLLAMA_HOST}/api/generate",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        ),
+        timeout=config.WEB_TIMEOUT_SECONDS,
+    ).close()

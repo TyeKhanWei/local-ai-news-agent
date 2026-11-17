@@ -11,7 +11,7 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-from ai_workspace.core import config
+from ai_workspace.core import config, llm
 from ai_workspace.core.storage import digest_was_sent, open_database
 
 STEPS = ("fetch_news.py", "summarize_news.py", "build_digest.py", "send_digest.py")
@@ -30,3 +30,4 @@ else:
     print(f"{now:%Y-%m-%d %H:%M} running the digest")
     for step in STEPS:
         runpy.run_path(str(Path(__file__).with_name(step)), run_name="__main__")
+    llm.unload()  # free the model's memory now instead of five minutes later

@@ -28,3 +28,21 @@ def test_chat_sends_the_prompt_and_returns_the_reply(monkeypatch):
         "messages": [{"role": "user", "content": "What is 12 times 12?"}],
     }
     assert sent["timeout"] == config.REQUEST_TIMEOUT_SECONDS
+
+
+def test_unload_asks_ollama_to_drop_the_model_now(monkeypatch):
+    sent = {}
+
+    def fake_urlopen(request, timeout):
+        sent["url"] = request.full_url
+        sent["body"] = json.loads(request.data)
+        sent["timeout"] = timeout
+        return io.BytesIO(b"{}")
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+
+    llm.unload()
+
+    assert sent["url"] == f"http://{config.OLLAMA_HOST}/api/generate"
+    assert sent["body"] == {"model": config.MODEL, "keep_alive": 0}
+    assert sent["timeout"] == config.WEB_TIMEOUT_SECONDS

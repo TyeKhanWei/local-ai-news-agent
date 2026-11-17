@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_workspace.core import config
+from ai_workspace.core import config, llm
 from ai_workspace.digest import compose, deliver, fetch, summarize
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
@@ -38,6 +38,7 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(summarize, "summarize_news", fake_summarize)
     monkeypatch.setattr(compose, "build_digest", fake_build)
     monkeypatch.setattr(deliver, "send_to_discord", fake_send)
+    monkeypatch.setattr(llm, "unload", lambda: ran.append("unload"))
     return ran
 
 
@@ -47,7 +48,7 @@ def test_the_four_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
-    assert steps == ["fetch", "summarize", "build", "send 1"]
+    assert steps == ["fetch", "summarize", "build", "send 1", "unload"]
 
 
 def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):
