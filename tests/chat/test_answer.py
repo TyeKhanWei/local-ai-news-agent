@@ -96,7 +96,9 @@ def test_the_answer_comes_from_the_model_with_a_link_to_the_story(
     save_new_articles(database, STORIES)
     monkeypatch.setattr(answer, "chat", fake_chat)
 
-    reply = answer.answer("details of the Jensen Huang story?", database)
+    reply = answer.answer(
+        "details of the Jensen Huang story?", database, datetime.now(UTC)
+    )
 
     assert reply == (
         "Huang will not return.\n"
@@ -110,4 +112,17 @@ def test_when_no_story_matches_the_model_is_not_asked(monkeypatch, database):
     save_new_articles(database, STORIES)
     monkeypatch.setattr(answer, "chat", model_must_not_be_called)
 
-    assert answer.answer("how is the weather?", database) == answer.NOT_FOUND
+    assert (
+        answer.answer("how is the weather?", database, datetime.now(UTC))
+        == answer.NOT_FOUND
+    )
+
+
+def test_only_stories_from_the_week_before_the_given_time_are_searched(
+    monkeypatch, database
+):
+    save_new_articles(database, STORIES)  # both published in the last few hours
+    monkeypatch.setattr(answer, "chat", model_must_not_be_called)
+    a_month_ago = datetime.now(UTC) - timedelta(days=30)
+
+    assert answer.answer("Jensen Huang", database, a_month_ago) == answer.NOT_FOUND

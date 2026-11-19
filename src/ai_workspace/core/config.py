@@ -21,6 +21,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[3]
 # The data folder sits in the project folder, next to src/. It is kept out of Git.
 DATA_DIR = PROJECT_DIR / "data"
 DATABASE_PATH = DATA_DIR / "news.db"
+EVALS_DIR = PROJECT_DIR / "evals"
 DIGEST_DIR = DATA_DIR / "digests"
 
 OLLAMA_HOST = "localhost:11434"

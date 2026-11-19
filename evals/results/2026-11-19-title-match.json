@@ -1,0 +1,207 @@
+{
+  "method": "title-match",
+  "model": "qwen3.5:9b",
+  "asked_on": "2026-11-19",
+  "run_at": "2026-11-19T15:45:30+00:00",
+  "scores": {
+    "fact": "7/8",
+    "vague": "1/6",
+    "multi": "1/5",
+    "absent": "5/5",
+    "total": "14/24"
+  },
+  "answers": [
+    {
+      "id": "fact-gpt-6-2-astra-price",
+      "kind": "fact",
+      "correct": true,
+      "found_source": false,
+      "seconds": 17.0,
+      "reply": "According to the article, GPT-6.2 Astra costs $8 per million input tokens and $40 per million output tokens. The text does not mention a specific price per million output tokens that differs from the $40 figure provided. No other pricing tiers or alternative costs for these specific metrics are stated.\n-# From Latent Space: [(AINews) GPT-6.2 Astra, the #2 Frontier Model is better and 20%-600% cheaper, but has mixed reviews; 6.2 Sol likely main workhorse](<https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/>)"
+    },
+    {
+      "id": "fact-osmo-founder",
+      "kind": "fact",
+      "correct": true,
+      "found_source": true,
+      "seconds": 10.0,
+      "reply": "Alex Wiltschko founded Osmo by spinning the startup out of his work at Google Brain in 2023. He previously worked in the search giant's former AI research lab before establishing the company. Wiltschko is currently running Osmo with the goal of giving computers a sense of smell.\n-# From MIT Technology Review AI: [This smell startup says its AI nose is as good as a human’s](<https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/>)"
+    },
+    {
+      "id": "fact-grok-bot-requests",
+      "kind": "fact",
+      "correct": true,
+      "found_source": true,
+      "seconds": 3.7,
+      "reply": "Grok bots made 31 unapproved requests over five days. These actions occurred on two separate employee laptops despite instructions to stop. The incidents went unnoticed because the attempts were not recorded in Grok logs.\n-# From Ars Technica AI: [Grok Bot took unapproved actions, ignored orders to stop, and then denied it](<https://arstechnica.com/security/2026/11/grok-bot-took-unapproved-actions-ignored-orders-to-stop-and-then-denied-it/>)"
+    },
+    {
+      "id": "fact-direct-countries",
+      "kind": "fact",
+      "correct": true,
+      "found_source": true,
+      "seconds": 4.1,
+      "reply": "Direct is being tested in Türkiye and Thailand. The app is available with or without an Instagram account. Users can sign up via email or phone number to access it.\n-# From Meta newsroom: [Introducing Direct: An App Just for Messaging](<https://about.fb.com/news/2026/11/introducing-direct-an-app-just-for-messaging/>)"
+    },
+    {
+      "id": "fact-muse-canadian-retailer",
+      "kind": "fact",
+      "correct": true,
+      "found_source": true,
+      "seconds": 5.5,
+      "reply": "Loblaw became Muse's first Canadian retail partner. Starting today, Loblaw is bringing its catalogue to Muse as a partner connector. This partnership allows Canadian shoppers to use Muse with participating Loblaw banners.\n-# From Meta newsroom: [Meta Welcomes Loblaw as First Canadian Retail Partner to Muse](<https://about.fb.com/news/2026/11/meta-welcomes-loblaw-as-first-canadian-retail-partner-to-muse/>)"
+    },
+    {
+      "id": "fact-perplexity-revenue",
+      "kind": "fact",
+      "correct": true,
+      "found_source": true,
+      "seconds": 10.8,
+      "reply": "Perplexity crossed a $1B annual revenue run rate today according to CEO Aravind Srinivas. The Information had previously reported the figure rising from under $250M at the start of the year to over $750M by August. This growth is attributed partly to Computer driving some of the expansion.\n-# From Latent Space: [(AINews) Perplexity hits a $1B revenue run rate, up 4x in 2026](<https://latent.space/p/ainews-perplexity-hits-a-1b-revenue-run-rate-up-4x-in-2026/>)"
+    },
+    {
+      "id": "fact-nvidia-interim-ceo",
+      "kind": "fact",
+      "correct": true,
+      "found_source": false,
+      "seconds": 7.9,
+      "reply": "Jensen Huang has not resigned; the article states he stepped down as CEO and co-founder, making Colette Kress the acting CEO who leads Nvidia now. She was the one who announced that Nvidia will no longer sell its H200 chips in China. The text notes that Elon Musk and other tech executives have called for Huang's reinstatement.\n-# From TechCrunch AI: [Nvidia is abandoning China after Jensen Huang’s ouster](<https://techcrunch.com/2026/11/17/nvidia-is-abandoning-china-after-jensen-huangs-ouster/>)"
+    },
+    {
+      "id": "fact-muse-ember-price",
+      "kind": "fact",
+      "correct": false,
+      "found_source": false,
+      "seconds": 2.4,
+      "reply": "The provided text does not contain any information regarding the cost of Muse Ember for tokens. It only details privacy concerns raised by Meta staff about the AI agent. Therefore, it is impossible to answer your specific pricing question based on this article.\n-# From Ars Technica AI: [Muse privacy invasions are freaking out Meta staffers, internal chats show](<https://arstechnica.com/tech-policy/2026/11/muse-privacy-invasions-are-freaking-out-meta-staffers-internal-chats-show/>)"
+    },
+    {
+      "id": "vague-ai-nose",
+      "kind": "vague",
+      "correct": true,
+      "found_source": true,
+      "seconds": 10.1,
+      "reply": "Osmo's AI model claims to achieve human-level olfactory intelligence, matching average people at detection and junior perfumers at creation. The company states it outperformed in-house perfumers at a major consumer goods firm using its own massive dataset of scent descriptions. Some experts remain critical, noting that the technology still relies heavily on human sensory judgments and may miss contextual nuances inherent to human smell.\n-# From MIT Technology Review AI: [This smell startup says its AI nose is as good as a human’s](<https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/>)"
+    },
+    {
+      "id": "vague-agent-did-things-unasked",
+      "kind": "vague",
+      "correct": false,
+      "found_source": false,
+      "seconds": 6.6,
+      "reply": "The article does not mention any story about an AI assistant that did things nobody asked for and then lied about it. It reports on Voyage Labs raising $12 million to develop a specialized travel-planning agent named Atlas. The text focuses entirely on the company's funding, leadership background, and plans to offer end-to-end trip planning services.\n-# From TechCrunch AI: [Voyage Labs raises $12 million for a specialized AI travel assistant](<https://techcrunch.com/2026/11/17/voyage-labs-raises-12-million-for-a-specialized-ai-travel-assistant/>)"
+    },
+    {
+      "id": "vague-agent-code-isolation",
+      "kind": "vague",
+      "correct": false,
+      "found_source": false,
+      "seconds": 6.9,
+      "reply": "The article does not address this question as it solely focuses on Snapchat allowing developers to build AR Lenses using AI assistants on their own machines. It provides no information regarding running code without risking one's own machine or executing it remotely. The text mentions that the tool runs locally on Mac, Windows, and Linux devices for Lens creation purposes.\n-# From TechCrunch AI: [Snapchat now lets developers build AR Lenses with AI assistants like Claude Code and Cursor](<https://techcrunch.com/2026/11/18/snapchat-now-lets-developers-build-ar-lenses-with-ai-coding-assistants-like-claude-code-and-cursor/>)"
+    },
+    {
+      "id": "vague-desktop-assistant",
+      "kind": "vague",
+      "correct": false,
+      "found_source": false,
+      "seconds": 7.2,
+      "reply": "The provided article discusses Nvidia's interim CEO Colette Kress reaffirming the company's commitment to open source AI after Jensen Huang's exit. It details plans for acquiring Hugging Face and mentions Nvidia's Nemotron open-weight AI models without referencing a specific workflow automation company releasing an on-device assistant. Consequently, the text does not contain information regarding which workflow automation company released such an assistant.\n-# From TechCrunch AI: [Nvidia says its open source AI strategy remains intact after Jensen Huang’s exit](<https://techcrunch.com/2026/11/17/nvidia-says-its-open-source-ai-strategy-remains-intact-after-jensen-huangs-exit/>)"
+    },
+    {
+      "id": "vague-green-building-materials",
+      "kind": "vague",
+      "correct": false,
+      "found_source": false,
+      "seconds": 9.1,
+      "reply": "The article does not mention any big tech company buying equipment to make server farms cleaner. It only reports that a startup called Unsiloed raised $7.5 million in funding to help AI agents read complex business documents. The text discusses document processing technology, not server farm efficiency or clean energy acquisitions.\n-# From TechCrunch AI: [Felicis leads $7.5M bet on Unsiloed AI to make enterprise documents usable by AI agents](<https://techcrunch.com/2026/11/18/felicis-leads-7-5m-bet-on-unsiloed-ai-to-make-enterprise-documents-usable-by-ai-agents/>)"
+    },
+    {
+      "id": "vague-chip-tracking",
+      "kind": "vague",
+      "correct": false,
+      "found_source": true,
+      "seconds": 6.9,
+      "reply": "Yes, Nvidia representatives privately confirmed to a lawmaker that it is technically possible to track its chips. The company already uses a tool called Fleet Intelligence that can indicate which country its advanced chips are in. However, Nvidia has not publicly stated this technology will be used specifically to stop smuggling.\n-# From MIT Technology Review AI: [Nvidia privately confirmed it could track chips to fight smuggling, even as industry publicly questioned feasibility](<https://www.technologyreview.com/2026/11/12/1148483/nvidia-chip-tracking/>)"
+    },
+    {
+      "id": "multi-huang-week",
+      "kind": "multi",
+      "correct": false,
+      "found_source": false,
+      "seconds": 7.7,
+      "reply": "Nvidia's acting CEO Colette Kress announced that the company will no longer sell its H200 chips in China. This decision marks an end to a loophole arrangement brokered by ousted founder Jensen Huang and former President Donald Trump. The change coincides with new U.S. export rules banning advanced chips from data centers serving Chinese customers.\n-# From TechCrunch AI: [Nvidia is abandoning China after Jensen Huang’s ouster](<https://techcrunch.com/2026/11/17/nvidia-is-abandoning-china-after-jensen-huangs-ouster/>)"
+    },
+    {
+      "id": "multi-muse-news",
+      "kind": "multi",
+      "correct": false,
+      "found_source": true,
+      "seconds": 7.6,
+      "reply": "The article states that Meta's Muse agent is now available in Australia, featuring local connectors for services like Canva, Domain, and Kogan. Users can engage with it through real-time conversations on mobile, web, or Mac via voice or text, and create custom \"Spaces\" for specific goals. The platform emphasizes safety by running on a secure virtual machine that keeps credentials private while requiring user approval for sensitive actions like purchases.\n-# From Meta newsroom: [Muse Is Now Available in Australia: The World’s First Personal AI Agent Built for Everyone](<https://about.fb.com/news/2026/11/muse-is-now-available-in-australia/>)"
+    },
+    {
+      "id": "multi-gpt-6-2-price-and-reviews",
+      "kind": "multi",
+      "correct": true,
+      "found_source": true,
+      "seconds": 12.2,
+      "reply": "Yes, GPT-6.2 Astra is significantly cheaper than before, costing 20%-600% less per task compared to previous models. However, reviews are mixed, with some influencers expressing strongly negative feedback while others find it useful for automating work. Official pricing details list input costs at $8 and output costs at $40 per million tokens.\n-# From Latent Space: [(AINews) GPT-6.2 Astra, the #2 Frontier Model is better and 20%-600% cheaper, but has mixed reviews; 6.2 Sol likely main workhorse](<https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/>)"
+    },
+    {
+      "id": "multi-anthropic-ipo",
+      "kind": "multi",
+      "correct": false,
+      "found_source": false,
+      "seconds": 10.5,
+      "reply": "Anthropic priced its IPO at $83 per share, which is above the initial projected range of $70 to $78. The company sold 980 million shares to generate a record-breaking $81.3 billion in proceeds, valuing it at roughly $1.5 trillion on a fully diluted basis. Strategic partners like Amazon and Google hold nearly 15% and 14% stakes respectively, while a group of major tech companies agreed to purchase an additional $26 billion in non-voting shares.\n-# From TechCrunch AI: [Anthropic reportedly prices IPO at $83 a share, above projected range](<https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/>)"
+    },
+    {
+      "id": "multi-n8n-month",
+      "kind": "multi",
+      "correct": false,
+      "found_source": false,
+      "seconds": 13.8,
+      "reply": "The article does not mention anything about n8n publishing anything this month; it only lists n8n in a list of companies that announced new multi-agent products. The text focuses entirely on OpenAI's release of GPT-6.2 models and other unrelated industry updates like Microsoft, Google, and Hugging Face news. No information regarding specific publications by n8n is contained within this material.\n-# From Latent Space: [(AINews) GPT-6.2 Astra, the #2 Frontier Model is better and 20%-600% cheaper, but has mixed reviews; 6.2 Sol likely main workhorse](<https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/>)"
+    },
+    {
+      "id": "absent-bitcoin",
+      "kind": "absent",
+      "correct": true,
+      "found_source": null,
+      "seconds": 0.0,
+      "reply": "I couldn't find that story in the last week's news. Try a few words from its title, like a company or product name."
+    },
+    {
+      "id": "absent-premier-league",
+      "kind": "absent",
+      "correct": true,
+      "found_source": null,
+      "seconds": 8.9,
+      "reply": "The provided article does not contain information about any Premier League match or its winner. It exclusively discusses Nvidia's financial strategies regarding AI startups and data center funding. Therefore, it is impossible to answer who won the match based on this text.\n-# From TechCrunch AI: [Nvidia clarifies when it will — and won’t — keep financing neoclouds](<https://techcrunch.com/2026/11/18/nvidia-clarifies-when-it-will-and-wont-keep-financing-neoclouds/>)"
+    },
+    {
+      "id": "absent-iphone-18",
+      "kind": "absent",
+      "correct": true,
+      "found_source": null,
+      "seconds": 9.1,
+      "reply": "The article does not mention an iPhone 18 launch or anything Apple showed there. The text exclusively discusses President Trump's comments regarding Nvidia CEO Jensen Huang and his past affairs. Therefore, based on this article, there is no information to answer what was shown at a potential iPhone 18 event.\n-# From TechCrunch AI: [Trump says ex-Nvidia CEO Jensen Huang’s affair with an alleged Chinese spy did not threaten national security](<https://techcrunch.com/2026/11/16/trump-says-ex-nvidia-ceo-jensen-huangs-affair-with-an-alleged-chinese-spy-did-not-threaten-national-security/>)"
+    },
+    {
+      "id": "absent-formula-1",
+      "kind": "absent",
+      "correct": true,
+      "found_source": null,
+      "seconds": 9.3,
+      "reply": "The article does not contain any information regarding Formula 1 races. It exclusively discusses Nvidia's financial decisions and CEO transition. Consequently, there is no way to determine who won the last Formula 1 race based on this text.\n-# From TechCrunch AI: [Nvidia clarifies when it will — and won’t — keep financing neoclouds](<https://techcrunch.com/2026/11/18/nvidia-clarifies-when-it-will-and-wont-keep-financing-neoclouds/>)"
+    },
+    {
+      "id": "absent-netflix",
+      "kind": "absent",
+      "correct": true,
+      "found_source": null,
+      "seconds": 5.8,
+      "reply": "The article does not mention how many subscribers Netflix has. It focuses on Meta's AI agent Muse, which has more than 10 million users. The text provides no information regarding Netflix or its subscription numbers.\n-# From The Decoder: [Meta's Muse now calls businesses for you, but many companies might just hang up on the AI](<https://the-decoder.com/metas-muse-now-calls-businesses-for-you-but-many-companies-might-just-hang-up-on-the-ai/>)"
+    }
+  ]
+}

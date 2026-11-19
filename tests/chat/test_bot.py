@@ -31,8 +31,8 @@ def test_the_mention_is_taken_out_of_the_question(content, question):
 
 
 def test_a_bare_mention_gets_a_greeting_without_the_model(monkeypatch):
-    def model_must_not_be_asked(question, database):
-        pytest.fail(f"asked {question!r} with {database}")
+    def model_must_not_be_asked(question, database, now):
+        pytest.fail(f"asked {question!r} at {now} with {database}")
 
     monkeypatch.setattr(bot, "answer", model_must_not_be_asked)
 
@@ -40,9 +40,9 @@ def test_a_bare_mention_gets_a_greeting_without_the_model(monkeypatch):
 
 
 def test_when_the_model_is_down_the_bot_says_so(monkeypatch, tmp_path):
-    def model_down(question, database):
+    def model_down(question, database, now):
         database.execute("SELECT 1")  # it gets an open database
-        raise ConnectionRefusedError(question)
+        raise ConnectionRefusedError(f"{question} at {now}")
 
     monkeypatch.setattr(bot.config, "DATABASE_PATH", tmp_path / "news.db")
     monkeypatch.setattr(bot, "answer", model_down)

@@ -53,7 +53,7 @@ def reply_to(question: str) -> str:
         return GREETING
     with closing(open_database(config.DATABASE_PATH)) as database:
         try:
-            return answer(question, database)
+            return answer(question, database, datetime.now(UTC))
         except OSError:  # the model could not be reached or timed out
             return MODEL_DOWN
 

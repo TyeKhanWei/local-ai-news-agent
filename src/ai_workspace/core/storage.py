@@ -95,16 +95,18 @@ def save_new_articles(database: sqlite3.Connection, articles: list[Article]) -> 
     return database.total_changes - before
 
 
-def articles_since(database: sqlite3.Connection, since: str) -> list[Article]:
-    """Return the articles published since the given time, newest first."""
+def articles_between(
+    database: sqlite3.Connection, since: str, until: str
+) -> list[Article]:
+    """Return the articles published from one time up to another, newest first."""
     rows = database.execute(
         """
         SELECT source, url, title, published, content
         FROM articles
-        WHERE published >= ?
+        WHERE published >= ? AND published <= ?
         ORDER BY published DESC
         """,
-        (since,),
+        (since, until),
     )
     return [Article(*row) for row in rows]
 

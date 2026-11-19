@@ -3,7 +3,7 @@ from contextlib import closing
 from ai_workspace.core import storage
 from ai_workspace.core.storage import (
     Article,
-    articles_since,
+    articles_between,
     articles_without_summary,
     articles_without_topic,
     claim_posts_for_digest,
@@ -163,10 +163,15 @@ def test_the_topics_of_a_days_digest_come_back_by_address(database):
     assert topics_for_digest(database, "2026-11-20", "model-a") == {}
 
 
-def test_articles_since_a_time_come_newest_first(database):
+def test_articles_between_two_times_come_newest_first(database):
     old = article("https://example.com/old", published="2026-11-01T00:00:00+00:00")
     new = article("https://example.com/new", published="2026-11-13T00:00:00+00:00")
     newer = article("https://example.com/newer", published="2026-11-14T00:00:00+00:00")
-    save_new_articles(database, [old, new, newer])
+    later = article("https://example.com/later", published="2026-11-20T00:00:00+00:00")
+    save_new_articles(database, [old, new, newer, later])
 
-    assert articles_since(database, "2026-11-12T00:00:00+00:00") == [newer, new]
+    found = articles_between(
+        database, "2026-11-12T00:00:00+00:00", "2026-11-19T00:00:00+00:00"
+    )
+
+    assert found == [newer, new]

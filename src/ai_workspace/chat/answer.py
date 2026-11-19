@@ -6,11 +6,11 @@ posts, reads the story's text, and has the model answer from that text alone.
 
 import re
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from ai_workspace.core import config, web
 from ai_workspace.core.llm import chat
-from ai_workspace.core.storage import Article, articles_since
+from ai_workspace.core.storage import Article, articles_between
 from ai_workspace.core.text import page_text, plain_text
 
 PROMPT = """Answer the question below about one news article in at most three short, plain sentences.
@@ -128,12 +128,13 @@ def article_text(article: Article) -> str:
     return text[: config.SUMMARY_MAX_CHARS]
 
 
-def answer(question: str, database: sqlite3.Connection) -> str:
-    """Answer a question about a recent story, with a link to it underneath."""
-    since = datetime.now(UTC) - timedelta(days=config.CHAT_DAYS)
-    story = find_story(
-        question, articles_since(database, since.isoformat(timespec="seconds"))
+def answer(question: str, database: sqlite3.Connection, now: datetime) -> str:
+    """Answer a question about a story from the week before now, with a link to it underneath."""
+    since = now - timedelta(days=config.CHAT_DAYS)
+    stories = articles_between(
+        database, since.isoformat(timespec="seconds"), now.isoformat(timespec="seconds")
     )
+    story = find_story(question, stories)
     if story is None:
         return NOT_FOUND
     prompt = PROMPT.format(
