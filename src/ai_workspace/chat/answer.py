@@ -93,8 +93,13 @@ FILLER = set(
 
 
 def words(text: str) -> set[str]:
-    """Return the meaningful lowercase words of a text."""
-    return set(re.findall(r"[a-z0-9]+", text.lower())) - FILLER
+    """Return the meaningful lowercase words of a text.
+
+    A lone letter, like the "s" left over from "today's", is not a word; a lone digit,
+    like the 6 in "GPT-6.2", is.
+    """
+    found = re.findall(r"[a-z0-9]+", text.lower())
+    return {word for word in found if len(word) > 1 or word.isdigit()} - FILLER
 
 
 def find_story(question: str, stories: list[Article]) -> Article | None:

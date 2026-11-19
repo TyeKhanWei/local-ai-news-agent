@@ -12,13 +12,16 @@ from datetime import UTC, datetime
 import discord
 
 from ai_workspace.chat.answer import answer
+from ai_workspace.chat.resend import latest_digest, wants_digest
 from ai_workspace.core import config
 from ai_workspace.core.storage import open_database
 
 NO_PINGS = discord.AllowedMentions.none()  # a reply must never ping anyone
 GREETING = (
     "hi 👋 Ask me about a story from the news, like: @Kopi what's new with GPT-6.2?"
+    " Or ask me to resend today's news."
 )
+NO_DIGEST = "There is no digest to resend yet. The next one goes out after 8:00."
 MODEL_DOWN = "Sorry, the local model didn't answer. Is Ollama running?"
 MESSAGE_LIMIT = 2000  # Discord refuses a longer message
 # All the bot needs: see the channel, read the message it is replying to, and reply.
@@ -77,6 +80,9 @@ class NewsBot(discord.Client):
             arrived = (datetime.now(UTC) - message.created_at).total_seconds()
             start = time.perf_counter()
             question = question_from(message.content, self.user.id)
+            if wants_digest(question):
+                await self.resend_digest(message)
+                return
             async with message.channel.typing():  # "Kopi is typing…" while it thinks
                 reply = await asyncio.to_thread(reply_to, question)
             await message.reply(reply[:MESSAGE_LIMIT], allowed_mentions=NO_PINGS)
@@ -87,6 +93,23 @@ class NewsBot(discord.Client):
                 f" connection delay {self.latency:.2f} s",
                 flush=True,
             )
+
+    async def resend_digest(self, message: discord.Message) -> None:
+        """Post the newest saved digest again, in the channel the request came from."""
+        digest = latest_digest(config.DIGEST_DIR)
+        if digest is None:
+            await message.reply(NO_DIGEST, allowed_mentions=NO_PINGS)
+            return
+        for part in digest:
+            cards = [discord.Embed.from_dict(card) for card in part.get("embeds", [])]
+            # Link previews stay off for text, but cards are embeds and must show.
+            await message.channel.send(
+                part["content"],
+                embeds=cards,
+                suppress_embeds=not cards,
+                allowed_mentions=NO_PINGS,
+            )
+        print(f"resent the digest: {len(digest)} messages", flush=True)
 
 
 def run() -> None:

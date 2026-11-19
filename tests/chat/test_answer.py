@@ -20,7 +20,7 @@ def story(number: int, title: str, content: str = LONG, source="TechCrunch AI"):
     )
 
 
-NVIDIA = story(1, "Nvidia says it will not reappoint Jensen Huang as CEO")
+NVIDIA = story(1, "Nvidia’s board will not reappoint Jensen Huang as CEO")
 GPT = story(2, "OpenAI launches GPT-6.2 Astra and Sol", source="OpenAI news")
 STORIES = [NVIDIA, GPT]
 
@@ -41,6 +41,7 @@ def model_must_not_be_called(prompt):
         ("anything from OpenAI news today?", GPT),  # the source counts too
         ("tell me more about the weather", None),
         ("give me the details of this news", None),  # only filler words
+        ("can you resend today's news??", None),  # the "s" of today's is not a word
     ],
 )
 def test_the_story_with_the_most_words_in_common_is_found(question, found):
