@@ -7,21 +7,22 @@ mention the bot reach it, so it needs no access to the rest of the channel.
 import asyncio
 import time
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import discord
 
 from ai_workspace.chat.answer import answer
-from ai_workspace.chat.resend import latest_digest, wants_digest
+from ai_workspace.chat.resend import asked_day, load_digest, wants_digest
 from ai_workspace.core import config
 from ai_workspace.core.storage import open_database
 
 NO_PINGS = discord.AllowedMentions.none()  # a reply must never ping anyone
 GREETING = (
     "hi 👋 Ask me about a story from the news, like: @Kopi what's new with GPT-6.2?"
-    " Or ask me to resend today's news."
+    " Or ask me to resend today's news, yesterday's, or a day's like 18 Nov."
 )
 NO_DIGEST = "There is no digest to resend yet. The next one goes out after 8:00."
+NO_DIGEST_FOR = "I don't have a digest for {day:%a %-d %b}."
 MODEL_DOWN = "Sorry, the local model didn't answer. Is Ollama running?"
 MESSAGE_LIMIT = 2000  # Discord refuses a longer message
 # All the bot needs: see the channel, read the message it is replying to, and reply.
@@ -80,7 +81,7 @@ class NewsBot(discord.Client):
             arrived = (datetime.now(UTC) - message.created_at).total_seconds()
             start = time.perf_counter()
             question = question_from(message.content, self.user.id)
-            if wants_digest(question):
+            if wants_digest(question, date.today()):
                 await self.resend_digest(message)
                 return
             async with message.channel.typing():  # "Kopi is typing…" while it thinks
@@ -95,10 +96,15 @@ class NewsBot(discord.Client):
             )
 
     async def resend_digest(self, message: discord.Message) -> None:
-        """Post the newest saved digest again, in the channel the request came from."""
-        digest = latest_digest(config.DIGEST_DIR)
+        """Post a saved digest again, in the channel the request came from.
+
+        It is the digest of the day the message names, or the newest one.
+        """
+        day = asked_day(message.content, date.today())
+        digest = load_digest(config.DIGEST_DIR, day)
         if digest is None:
-            await message.reply(NO_DIGEST, allowed_mentions=NO_PINGS)
+            missing = NO_DIGEST if day is None else NO_DIGEST_FOR.format(day=day)
+            await message.reply(missing, allowed_mentions=NO_PINGS)
             return
         for part in digest:
             cards = [discord.Embed.from_dict(card) for card in part.get("embeds", [])]
