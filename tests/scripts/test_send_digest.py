@@ -1,3 +1,4 @@
+import json
 import runpy
 from datetime import date
 from pathlib import Path
@@ -23,8 +24,8 @@ def sent(monkeypatch, tmp_path):
 def write_todays_digest(tmp_path) -> None:
     folder = tmp_path / "digests"
     folder.mkdir()
-    digest = folder / f"{date.today().isoformat()}.md"
-    digest.write_text("# AI news digest\n\nPosts: 0.\n", encoding="utf-8")
+    digest = folder / f"{date.today().isoformat()}.json"
+    digest.write_text(json.dumps([{"content": "# AI news"}]), encoding="utf-8")
 
 
 def test_todays_digest_is_sent_only_once(sent, tmp_path, capsys):
@@ -33,7 +34,7 @@ def test_todays_digest_is_sent_only_once(sent, tmp_path, capsys):
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
-    assert sent == ["# AI news digest\nPosts: 0."]
+    assert sent == [{"content": "# AI news"}]
     assert "already sent" in capsys.readouterr().out
 
 

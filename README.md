@@ -57,13 +57,13 @@ This has the local model pick today's five most important stories, one per event
 uv run scripts/build_digest.py
 ```
 
-This writes today's digest to `data/digests/`, grouped by source. Each post appears in one day's digest only, and running it again on the same day gives the same file.
+This lays out today's digest as Discord messages and saves them in `data/digests/`: the overview first, then the top stories as cards, then every other post as one line under its topic, such as 🚀 New models or 🔬 Research. Each post appears in one day's digest only, and running it again on the same day gives the same file.
 
 ```bash
 uv run scripts/send_digest.py
 ```
 
-This sends today's digest to a Discord channel, split into messages Discord accepts. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once.
+This sends today's digest to a Discord channel. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once.
 
 ## Automatic daily run
 

@@ -1,64 +1,143 @@
-"""The compose step of the digest: turn the day's posts and summaries into one readable file."""
+"""The compose step of the digest: lay out the day's posts as Discord messages.
+
+The first message gives the overview, the second shows the top stories as cards,
+and the rest list the other posts by topic, one line each.
+"""
 
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from typing import NotRequired, TypedDict
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article, claim_posts_for_digest
-from ai_workspace.digest import feeds
+from ai_workspace.core.storage import (
+    Article,
+    claim_posts_for_digest,
+    load_brief,
+    topics_for_digest,
+)
 from ai_workspace.digest.summarize import plain_text
 
-INTRODUCTION = (
-    "Posts: {posts}. Sources: {sources}.\n\n"
-    "The text under a title is the summary written by the local model ({model}) when the post "
-    "was long enough, and the publisher's own teaser otherwise. A summary can get details wrong, "
-    "so open the link before relying on it."
-)
+type Card = dict[str, object]  # one Discord embed
+type Post = tuple[Article, str | None]  # a post and its summary, if it has one
 
 
-def build_digest(database: sqlite3.Connection, digest_date: str) -> str:
-    """Return the digest for one day as Markdown, and record which posts went into it."""
+class Message(TypedDict):
+    """One Discord message: its text and, for the top stories, its cards."""
+
+    content: str
+    embeds: NotRequired[list[Card]]
+
+
+MESSAGE_LIMIT = 2000  # Discord refuses a longer message
+CARD_TEXT_LIMIT = 500  # keeps five cards well inside Discord's 6,000 characters
+
+# Each topic's emoji, heading and card colour, in the order the list shows them.
+TOPICS = {
+    "models": ("🚀", "New models", 0x5865F2),
+    "tools": ("🛠️", "Tools & products", 0x57F287),
+    "research": ("🔬", "Research", 0xFEE75C),
+    "business": ("💼", "Business & policy", 0xEB459E),
+    "engineering": ("⚙️", "Engineering", 0xE67E22),
+    "other": ("📌", "Other", 0x95A5A6),
+}
+
+
+def build_digest(database: sqlite3.Connection, digest_date: str) -> list[Message]:
+    """Return the day's digest as Discord messages, and record which posts went into it.
+
+    The overview, top stories and topics are read from the database: this step never calls the model.
+    """
     since = datetime.now(UTC) - timedelta(days=config.RECENT_DAYS)
     posts = claim_posts_for_digest(
         database, digest_date, since.isoformat(timespec="seconds"), config.MODEL
     )
-    order = [source["name"] for source in feeds.load_sources()]
-    return render_digest(digest_date, posts, order, config.MODEL)
+    overview, top_urls = load_brief(database, digest_date, config.MODEL) or ("", [])
+    topics = topics_for_digest(database, digest_date, config.MODEL)
+    return render_digest(digest_date, posts, overview, top_urls, topics, config.MODEL)
 
 
 def render_digest(
     digest_date: str,
-    posts: list[tuple[Article, str | None]],
-    source_order: list[str],
+    posts: list[Post],
+    overview: str,
+    top_urls: list[str],
+    topics: dict[str, str],
     model: str,
-) -> str:
-    """Lay out the posts as Markdown, grouped by source in the given order."""
-    by_source: dict[str, list[tuple[Article, str | None]]] = {}
-    for article, summary in posts:
-        by_source.setdefault(article.source, []).append((article, summary))
-    # A source that is no longer in the list still shows its posts, after the others.
-    names = [name for name in source_order if name in by_source]
-    names += sorted(set(by_source) - set(names))
+    limit: int = MESSAGE_LIMIT,
+) -> list[Message]:
+    """Lay out the posts: overview first, then the top stories as cards, then the rest by topic."""
+    messages: list[Message] = [
+        {"content": _opening(digest_date, posts, overview, model)}
+    ]
 
-    introduction = INTRODUCTION.format(
-        posts=len(posts), sources=len(names), model=model
+    by_url = {article.url: (article, summary) for article, summary in posts}
+    top = [by_url[url] for url in top_urls if url in by_url]
+    if top:
+        cards = [_card(post, topics.get(post[0].url, "other")) for post in top]
+        messages.append({"content": "## 🔥 Top stories", "embeds": cards})
+
+    by_topic: dict[str, list[Article]] = {}
+    for article, _ in posts:
+        if article.url not in top_urls:
+            topic = topics.get(article.url, "other")
+            by_topic.setdefault(topic if topic in TOPICS else "other", []).append(
+                article
+            )
+    # A heading travels with its first line, so it never ends a message alone.
+    units: list[str] = []
+    for topic, (emoji, heading, _) in TOPICS.items():
+        lines = [_list_line(article) for article in by_topic.get(topic, [])]
+        if lines:
+            units += [f"## {emoji} {heading}\n{lines[0]}", *lines[1:]]
+    messages += [Message(content=text) for text in _pack(units, limit)]
+    return messages
+
+
+def _opening(digest_date: str, posts: list[Post], overview: str, model: str) -> str:
+    day = date.fromisoformat(digest_date)
+    sources = len({article.source for article, _ in posts})
+    lines = [f"# 📰 AI news · {day:%a} {day.day} {day:%b}"]
+    if overview:
+        lines += ["**Today in AI**", overview]
+    lines.append(
+        f"-# {len(posts)} posts from {sources} source{'' if sources == 1 else 's'}."
+        f" Summaries by the local model ({model}) can get details wrong, so open the link."
     )
-    lines = [f"# AI news digest: {digest_date}", "", introduction, ""]
-    for name in names:
-        lines += [f"## {name}", ""]
-        for article, summary in by_source[name]:
-            lines += [_linked_title(article), ""]
-            text = summary or _teaser(article)
-            if text:
-                lines += [text, ""]
     return "\n".join(lines)
 
 
-def _linked_title(article: Article) -> str:
+def _card(post: Post, topic: str) -> Card:
+    article, summary = post
+    emoji, heading, colour = TOPICS.get(topic, TOPICS["other"])
+    text = summary or _teaser(article)
+    if len(text) > CARD_TEXT_LIMIT:
+        text = text[: CARD_TEXT_LIMIT - 1] + "…"
+    return {
+        "author": {"name": article.source[:256]},
+        "title": (article.title or article.url)[:256],
+        "url": article.url,
+        "description": text,
+        "color": colour,
+        "footer": {"text": f"{emoji} {heading}"},
+    }
+
+
+def _list_line(article: Article) -> str:
     # Square brackets inside a link's text break the link, and Discord shows a backslash
     # escape as it is, so they become round brackets.
     label = (article.title or article.url).replace("[", "(").replace("]", ")")
-    return f"**[{label}](<{article.url}>)**"
+    return f"- [{label}](<{article.url}>) · {article.source}"
+
+
+def _pack(units: list[str], limit: int) -> list[str]:
+    """Join the units into as few messages as fit, each no longer than the limit."""
+    messages: list[str] = []
+    for unit in (unit[:limit] for unit in units):
+        if messages and len(messages[-1]) + 1 + len(unit) <= limit:
+            messages[-1] += "\n" + unit
+        else:
+            messages.append(unit)
+    return messages
 
 
 def _teaser(article: Article) -> str:

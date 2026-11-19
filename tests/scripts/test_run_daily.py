@@ -39,7 +39,7 @@ def steps(monkeypatch, tmp_path):
     def fake_build(database, digest_date):
         database.execute("SELECT 1")
         ran.append("build")
-        return f"# AI news digest: {digest_date}\n"
+        return [{"content": f"# AI news · {digest_date}"}]
 
     def fake_send(messages):
         ran.append(f"send {len(messages)}")

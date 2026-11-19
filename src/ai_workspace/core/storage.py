@@ -184,6 +184,22 @@ def claim_posts_for_digest(
     return [(Article(*row[:5]), row[5]) for row in rows]
 
 
+def topics_for_digest(
+    database: sqlite3.Connection, digest_date: str, model: str
+) -> dict[str, str]:
+    """Return the topic this model gave each post in one day's digest, by web address."""
+    rows = database.execute(
+        """
+        SELECT t.url, t.topic
+        FROM digest_items d
+        JOIN topics t ON t.url = d.url AND t.model = ?
+        WHERE d.digest_date = ?
+        """,
+        (model, digest_date),
+    )
+    return dict(rows.fetchall())
+
+
 def save_brief(
     database: sqlite3.Connection,
     digest_date: str,

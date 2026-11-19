@@ -12,6 +12,7 @@ from ai_workspace.core.storage import (
     save_new_articles,
     save_summary,
     save_topic,
+    topics_for_digest,
 )
 
 
@@ -147,3 +148,15 @@ def test_a_saved_brief_comes_back_for_its_day_and_model_only(database):
     assert load_brief(database, "2026-11-19", "model-a") == ("The overview.", urls)
     assert load_brief(database, "2026-11-19", "model-b") is None
     assert load_brief(database, "2026-11-20", "model-a") is None
+
+
+def test_the_topics_of_a_days_digest_come_back_by_address(database):
+    since = "2026-11-01T00:00:00+00:00"
+    save_new_articles(database, [article("https://example.com/a")])
+    claim_posts_for_digest(database, "2026-11-19", since, "model-a")
+    save_topic(database, "https://example.com/a", "model-a", "research")
+
+    assert topics_for_digest(database, "2026-11-19", "model-a") == {
+        "https://example.com/a": "research"
+    }
+    assert topics_for_digest(database, "2026-11-20", "model-a") == {}

@@ -43,7 +43,7 @@ min_confidence = 60  # 60 is the level at which unused functions and classes are
 # Names the standard library dictates and our code never reads: the header list on the
 # HTTPS opener in digest/feeds.py, and the HTML parser callbacks and their arguments
 # in digest/summarize.py.
-ignore_names = ["addheaders", "handle_*", "attrs"]
+ignore_names = ["addheaders", "handle_*", "attrs", "embeds"]
 
 [dependency-groups]
 dev = [
