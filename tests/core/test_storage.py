@@ -4,12 +4,14 @@ from ai_workspace.core import storage
 from ai_workspace.core.storage import (
     Article,
     articles_between,
+    articles_without_chunks,
     articles_without_summary,
     articles_without_topic,
     claim_posts_for_digest,
     load_brief,
     open_database,
     save_brief,
+    save_chunks,
     save_new_articles,
     save_summary,
     save_topic,
@@ -175,3 +177,21 @@ def test_articles_between_two_times_come_newest_first(database):
     )
 
     assert found == [newer, new]
+
+
+def test_chunks_are_saved_with_their_vectors_once_per_model(database):
+    first, second = article("https://example.com/a"), article("https://example.com/b")
+    save_new_articles(database, [first, second])
+
+    save_chunks(
+        database, first.url, "model-a", [("One.", [0.5, -1.0]), ("Two.", [2.0, 0.25])]
+    )
+
+    assert articles_without_chunks(database, "model-a") == [second]
+    assert len(articles_without_chunks(database, "model-b")) == 2
+    rows = database.execute(
+        "SELECT number, text, vector FROM chunks WHERE url = ? ORDER BY number",
+        (first.url,),
+    ).fetchall()
+    assert [(number, text) for number, text, _ in rows] == [(0, "One."), (1, "Two.")]
+    assert storage.vector_from_bytes(rows[1][2]) == [2.0, 0.25]

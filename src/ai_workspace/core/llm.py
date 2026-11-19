@@ -36,3 +36,17 @@ def unload() -> None:
         ),
         timeout=config.WEB_TIMEOUT_SECONDS,
     ).close()
+
+
+def embed(texts: list[str]) -> list[list[float]]:
+    """Turn each text into a list of numbers that captures its meaning, all in one request."""
+    body = {"model": config.EMBED_MODEL, "input": texts}
+    with urllib.request.urlopen(
+        urllib.request.Request(
+            f"http://{config.OLLAMA_HOST}/api/embed",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        ),
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+    ) as response:
+        return json.load(response)["embeddings"]

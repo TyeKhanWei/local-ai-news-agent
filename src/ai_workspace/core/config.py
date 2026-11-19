@@ -26,6 +26,8 @@ DIGEST_DIR = DATA_DIR / "digests"
 
 OLLAMA_HOST = "localhost:11434"
 MODEL = "qwen3.5:9b"
+# The model that turns text into numbers for searching by meaning (Apache 2.0, 378 MB).
+EMBED_MODEL = "embeddinggemma-2:270m"
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
@@ -45,6 +47,10 @@ TOPIC_MAX_CHARS = 1500
 TOP_STORIES = 5
 # How far back Kopi looks for the story a question is about.
 CHAT_DAYS = 7
+# Articles are searched in pieces of this many words; each piece repeats the end of
+# the one before, so a fact cut at a boundary is still whole in one piece.
+CHUNK_WORDS = 150
+CHUNK_OVERLAP_WORDS = 30
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")

@@ -89,6 +89,21 @@ scripts/kopi.sh on
 
 This asks macOS to start Kopi now and every time you log in, and to restart it 30 seconds after it stops for any reason. `scripts/kopi.sh off` stops it, and `scripts/kopi.sh status` says which it is. Its log is `~/Library/Logs/ai-workspace/kopi.log`. Waiting for a question, Kopi uses about 80 MB; the model takes about 8 GB while it answers and is unloaded after five quiet minutes.
 
+## Search the news by meaning (in progress)
+
+```bash
+ollama pull embeddinggemma-2:270m
+uv run scripts/index_news.py
+```
+
+This cuts every saved article into chunks of about 150 words and turns each chunk into 768 numbers that capture its meaning, using a small local embedding model (378 MB). Chunks are saved, so a second run only does new articles. All 2,828 articles took about two minutes.
+
+```bash
+uv run scripts/score_title_match.py
+```
+
+This asks today's Kopi the 24 test questions in `evals/news_questions.toml` and saves the score in `evals/results/`. It scored 14/24; search by meaning has to beat that.
+
 ## Checks
 
 ```bash

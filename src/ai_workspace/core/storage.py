@@ -1,6 +1,7 @@
 """The only code in the project that opens the database."""
 
 import sqlite3
+from array import array
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,6 +39,14 @@ CREATE TABLE IF NOT EXISTS topics (
     model TEXT NOT NULL,
     topic TEXT NOT NULL,
     PRIMARY KEY (url, model)
+);
+CREATE TABLE IF NOT EXISTS chunks (
+    url TEXT NOT NULL REFERENCES articles (url),
+    model TEXT NOT NULL,
+    number INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    vector BLOB NOT NULL,
+    PRIMARY KEY (url, model, number)
 );
 CREATE TABLE IF NOT EXISTS digest_items (
     url TEXT PRIMARY KEY REFERENCES articles (url),
@@ -167,6 +176,47 @@ def save_topic(database: sqlite3.Connection, url: str, model: str, topic: str) -
         (url, model, topic),
     )
     database.commit()
+
+
+def vector_to_bytes(vector: list[float]) -> bytes:
+    """Pack a vector as 4-byte floats: 768 numbers take 3 KB."""
+    return array("f", vector).tobytes()
+
+
+def vector_from_bytes(data: bytes) -> list[float]:
+    """Unpack a vector packed by vector_to_bytes."""
+    return array("f", data).tolist()
+
+
+def articles_without_chunks(database: sqlite3.Connection, model: str) -> list[Article]:
+    """Return every article this embedding model has not cut into chunks yet, oldest first."""
+    rows = database.execute(
+        """
+        SELECT source, url, title, published, content
+        FROM articles
+        WHERE url NOT IN (SELECT url FROM chunks WHERE model = ?)
+        ORDER BY published
+        """,
+        (model,),
+    )
+    return [Article(*row) for row in rows]
+
+
+def save_chunks(
+    database: sqlite3.Connection,
+    url: str,
+    model: str,
+    chunks: list[tuple[str, list[float]]],
+) -> None:
+    """Save one article's chunks, in order, each with its vector, as one change."""
+    with database:
+        database.executemany(
+            "INSERT INTO chunks (url, model, number, text, vector) VALUES (?, ?, ?, ?, ?)",
+            [
+                (url, model, number, text, vector_to_bytes(vector))
+                for number, (text, vector) in enumerate(chunks)
+            ],
+        )
 
 
 def claim_posts_for_digest(

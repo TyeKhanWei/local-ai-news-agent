@@ -46,3 +46,20 @@ def test_unload_asks_ollama_to_drop_the_model_now(monkeypatch):
     assert sent["url"] == f"http://{config.OLLAMA_HOST}/api/generate"
     assert sent["body"] == {"model": config.MODEL, "keep_alive": 0}
     assert sent["timeout"] == config.WEB_TIMEOUT_SECONDS
+
+
+def test_embed_sends_all_texts_at_once_and_returns_one_vector_each(monkeypatch):
+    sent = {}
+
+    def fake_urlopen(request, timeout):
+        sent["url"] = request.full_url
+        sent["body"] = json.loads(request.data)
+        sent["timeout"] = timeout
+        return io.BytesIO(json.dumps({"embeddings": [[0.1, 0.2], [0.3, 0.4]]}).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+
+    assert llm.embed(["first", "second"]) == [[0.1, 0.2], [0.3, 0.4]]
+    assert sent["url"] == f"http://{config.OLLAMA_HOST}/api/embed"
+    assert sent["body"] == {"model": config.EMBED_MODEL, "input": ["first", "second"]}
+    assert sent["timeout"] == config.REQUEST_TIMEOUT_SECONDS
