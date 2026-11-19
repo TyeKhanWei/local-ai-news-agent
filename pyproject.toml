@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Personal AI workspace on local models: news digest, RAG, fine-tuning, stock research and an agent."
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "discord-py>=2.7.1",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
@@ -43,7 +45,7 @@ min_confidence = 60  # 60 is the level at which unused functions and classes are
 # Names the standard library dictates and our code never reads: the header list on the
 # HTTPS opener in digest/feeds.py, and the HTML parser callbacks and their arguments
 # in digest/summarize.py.
-ignore_names = ["addheaders", "handle_*", "attrs", "embeds"]
+ignore_names = ["addheaders", "handle_*", "attrs", "embeds", "on_*"]
 
 [dependency-groups]
 dev = [

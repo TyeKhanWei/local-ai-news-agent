@@ -45,6 +45,8 @@ TOP_STORIES = 5
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")
+# The secret token of the Discord bot that answers questions, from .env.
+DISCORD_BOT_TOKEN = read_env_file(PROJECT_DIR / ".env").get("DISCORD_BOT_TOKEN", "")
 # The wait between two messages, which keeps the sender inside Discord's rate limit.
 DISCORD_PAUSE_SECONDS = 1
 # The automatic run sends the day's digest on its first start at or after this hour.

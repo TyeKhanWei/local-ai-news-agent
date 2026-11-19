@@ -73,6 +73,14 @@ scripts/schedule.sh on
 
 This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
 
+## Chat with Kopi in Discord
+
+```bash
+uv run scripts/chat_bot.py
+```
+
+This connects the Discord bot Kopi and keeps it running until you press Ctrl+C. Mention it in your server (`@Kopi hi`) and it replies. It answers only the person who created it on the [Discord developer site](https://discord.com/developers/applications), and only messages that mention it. It needs the bot's token in `.env` as `DISCORD_BOT_TOKEN`; on its first start it prints the link that adds it to a server.
+
 ## Checks
 
 ```bash
