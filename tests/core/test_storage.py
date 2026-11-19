@@ -4,10 +4,12 @@ from ai_workspace.core import storage
 from ai_workspace.core.storage import (
     Article,
     articles_without_summary,
+    articles_without_topic,
     claim_posts_for_digest,
     open_database,
     save_new_articles,
     save_summary,
+    save_topic,
 )
 
 
@@ -68,6 +70,20 @@ def test_a_summarized_article_is_no_longer_waiting_for_that_model(database):
 
     assert articles_without_summary(database, since, model="model-a") == []
     assert len(articles_without_summary(database, since, model="model-b")) == 1
+
+
+def test_a_labelled_article_is_no_longer_waiting_for_a_topic_from_that_model(database):
+    old = article("https://example.com/old", published="2026-11-01T00:00:00+00:00")
+    new = article("https://example.com/new", published="2026-11-13T00:00:00+00:00")
+    save_new_articles(database, [old, new])
+    since = "2026-11-12T00:00:00+00:00"
+
+    assert articles_without_topic(database, since, model="model-a") == [new]
+
+    save_topic(database, "https://example.com/new", "model-a", "research")
+
+    assert articles_without_topic(database, since, model="model-a") == []
+    assert articles_without_topic(database, since, model="model-b") == [new]
 
 
 def test_recent_posts_are_claimed_for_a_digest_with_their_summaries(database):

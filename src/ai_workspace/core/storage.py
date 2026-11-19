@@ -16,7 +16,7 @@ class Article:
     content: str
 
 
-# Every table in the database. An article's web address ties the three together.
+# Every table in the database. An article's web address ties them together.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
     url TEXT PRIMARY KEY,
@@ -31,6 +31,12 @@ CREATE TABLE IF NOT EXISTS summaries (
     model TEXT NOT NULL,
     summary TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (url, model)
+);
+CREATE TABLE IF NOT EXISTS topics (
+    url TEXT NOT NULL REFERENCES articles (url),
+    model TEXT NOT NULL,
+    topic TEXT NOT NULL,
     PRIMARY KEY (url, model)
 );
 CREATE TABLE IF NOT EXISTS digest_items (
@@ -104,6 +110,32 @@ def save_summary(
     database.execute(
         "INSERT INTO summaries (url, model, summary) VALUES (?, ?, ?)",
         (url, model, summary),
+    )
+    database.commit()
+
+
+def articles_without_topic(
+    database: sqlite3.Connection, since: str, model: str
+) -> list[Article]:
+    """Return the articles published since the given time that this model has not given a topic."""
+    rows = database.execute(
+        """
+        SELECT source, url, title, published, content
+        FROM articles
+        WHERE published >= ?
+          AND url NOT IN (SELECT url FROM topics WHERE model = ?)
+        ORDER BY published
+        """,
+        (since, model),
+    )
+    return [Article(*row) for row in rows]
+
+
+def save_topic(database: sqlite3.Connection, url: str, model: str, topic: str) -> None:
+    """Save the topic one model gave one article."""
+    database.execute(
+        "INSERT INTO topics (url, model, topic) VALUES (?, ?, ?)",
+        (url, model, topic),
     )
     database.commit()
 

@@ -38,6 +38,8 @@ RECENT_DAYS = 2
 SUMMARY_MIN_CHARS = 500
 # About 1,650 tokens, well inside the 4,096 the model reads at once.
 SUMMARY_MAX_CHARS = 6000
+# Characters of a post the model reads to pick its topic. The opening says what a post is about.
+TOPIC_MAX_CHARS = 1500
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")

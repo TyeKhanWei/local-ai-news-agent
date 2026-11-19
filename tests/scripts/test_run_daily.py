@@ -4,14 +4,14 @@ from pathlib import Path
 import pytest
 
 from ai_workspace.core import config, llm
-from ai_workspace.digest import compose, deliver, fetch, summarize
+from ai_workspace.digest import compose, deliver, fetch, summarize, topics
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
 
 
 @pytest.fixture
 def steps(monkeypatch, tmp_path):
-    """Replace the four steps with fakes that record the order they ran in."""
+    """Replace the steps with fakes that record the order they ran in."""
     ran = []
 
     def fake_fetch(database):
@@ -22,6 +22,11 @@ def steps(monkeypatch, tmp_path):
     def fake_summarize(database):
         database.execute("SELECT 1")
         ran.append("summarize")
+        return iter(())
+
+    def fake_label(database):
+        database.execute("SELECT 1")
+        ran.append("label")
         return iter(())
 
     def fake_build(database, digest_date):
@@ -36,19 +41,20 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DIGEST_DIR", tmp_path / "digests")
     monkeypatch.setattr(fetch, "fetch_news", fake_fetch)
     monkeypatch.setattr(summarize, "summarize_news", fake_summarize)
+    monkeypatch.setattr(topics, "label_topics", fake_label)
     monkeypatch.setattr(compose, "build_digest", fake_build)
     monkeypatch.setattr(deliver, "send_to_discord", fake_send)
     monkeypatch.setattr(llm, "unload", lambda: ran.append("unload"))
     return ran
 
 
-def test_the_four_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
+def test_the_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
     monkeypatch.setattr(config, "DIGEST_EARLIEST_HOUR", 0)
 
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
-    assert steps == ["fetch", "summarize", "build", "send 1", "unload"]
+    assert steps == ["fetch", "summarize", "label", "build", "send 1", "unload"]
 
 
 def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):

@@ -42,6 +42,12 @@ uv run scripts/summarize_news.py
 This has the local model write a two-sentence summary of each post from the last two days that has enough text to need one. Summaries are saved, so a post is never summarized twice.
 
 ```bash
+uv run scripts/label_topics.py
+```
+
+This has the local model give each post from the last two days one topic: models, tools, research, business or engineering. Topics are saved, so a post is labelled only once.
+
+```bash
 uv run scripts/build_digest.py
 ```
 
@@ -59,7 +65,7 @@ This sends today's digest to a Discord channel, split into messages Discord acce
 scripts/schedule.sh on
 ```
 
-This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the four steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
+This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
 
 ## Checks
 

@@ -1,4 +1,4 @@
-"""Run the whole digest once a day: fetch, summarize, build, send.
+"""Run the whole digest once a day: fetch, summarize, label, build, send.
 
 The schedule starts this every hour. It does nothing before the earliest hour in
 the settings, and nothing once the day's digest has been sent.
@@ -14,7 +14,13 @@ from pathlib import Path
 from ai_workspace.core import config, llm
 from ai_workspace.core.storage import digest_was_sent, open_database
 
-STEPS = ("fetch_news.py", "summarize_news.py", "build_digest.py", "send_digest.py")
+STEPS = (
+    "fetch_news.py",
+    "summarize_news.py",
+    "label_topics.py",
+    "build_digest.py",
+    "send_digest.py",
+)
 
 now = datetime.now()
 with closing(open_database(config.DATABASE_PATH)) as database:
