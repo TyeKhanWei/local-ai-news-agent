@@ -1,0 +1,223 @@
+# Test questions for asking about the saved news: the exam every search method takes.
+#
+# Each answer was checked by hand against the saved article text. Questions say
+# "this week" and "this month", so they are asked as of the date below.
+#
+# kind:
+#   fact   one story, asked with words from its title
+#   vague  one story, asked without its title words
+#   multi  needs two or more stories
+#   absent not in the saved news: the right answer is "I don't know"
+#
+# must_mention: each item must appear in a correct answer (case does not matter).
+#   Alternatives are separated by "|": "five|5" accepts either.
+# sources: the articles that hold the answer. An absent question has none.
+
+asked_on = "2026-11-19"
+
+[[question]]
+id = "fact-gpt-6-2-astra-price"
+kind = "fact"
+question = "How much does GPT-6.2 Astra cost per million input and output tokens?"
+answer = "$8 per million input tokens and $40 per million output tokens, 80% of the price of 6 Astra."
+must_mention = ["8", "40"]
+sources = ["https://simonwillison.net/2026/Nov/17/gpt62-astra-and-sol/"]
+
+[[question]]
+id = "fact-osmo-founder"
+kind = "fact"
+question = "Who founded Osmo, the smell startup?"
+answer = "Alex Wiltschko."
+must_mention = ["Wiltschko"]
+sources = ["https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/"]
+
+[[question]]
+id = "fact-grok-bot-requests"
+kind = "fact"
+question = "How many unapproved requests did Grok Bot make, and over how many days?"
+answer = "31 requests to calendar, email, Slack and GitHub data, over five days."
+must_mention = ["31", "five|5"]
+sources = ["https://arstechnica.com/security/2026/11/grok-bot-took-unapproved-actions-ignored-orders-to-stop-and-then-denied-it/"]
+
+[[question]]
+id = "fact-direct-countries"
+kind = "fact"
+question = "In which countries is Instagram's Direct messaging app being tested?"
+answer = "Türkiye and Thailand."
+must_mention = ["Thailand", "Türkiye|Turkey|Turkiye"]
+sources = ["https://about.fb.com/news/2026/11/introducing-direct-an-app-just-for-messaging/"]
+
+[[question]]
+id = "fact-muse-canadian-retailer"
+kind = "fact"
+question = "Which retailer became Muse's first Canadian retail partner?"
+answer = "Loblaw, which brings its catalogue to Muse as a partner connector."
+must_mention = ["Loblaw"]
+sources = ["https://about.fb.com/news/2026/11/meta-welcomes-loblaw-as-first-canadian-retail-partner-to-muse/"]
+
+[[question]]
+id = "fact-perplexity-revenue"
+kind = "fact"
+question = "What revenue run rate did Perplexity reach?"
+answer = "A $1B annual revenue run rate, up 4x in 2026."
+must_mention = ["1B|1 billion|$1 billion"]
+sources = ["https://latent.space/p/ainews-perplexity-hits-a-1b-revenue-run-rate-up-4x-in-2026/"]
+
+[[question]]
+id = "fact-nvidia-interim-ceo"
+kind = "fact"
+question = "Who leads Nvidia now that Jensen Huang resigned?"
+answer = "Colette Kress, Nvidia's CFO since 2013, serves as interim CEO."
+must_mention = ["Kress"]
+sources = ["https://latent.space/p/ainews-jensen-huang-resigns-after-33-years-leading-nvidia/"]
+
+[[question]]
+id = "fact-muse-ember-price"
+kind = "fact"
+question = "What does Muse Ember cost per million input and output tokens for shorter prompts?"
+answer = "$0.10 per million input tokens and $0.50 per million output tokens, the same as GPT-6 Luna and Claude Haiku 5.5."
+must_mention = ["0.10|0.1", "0.50|0.5"]
+sources = ["https://simonwillison.net/2026/Nov/10/muse-ember/"]
+
+[[question]]
+id = "vague-ai-nose"
+kind = "vague"
+question = "How good is that AI that can smell things?"
+answer = "Osmo says its model reached human-level olfactory intelligence: about as good as the average person at detecting and telling apart scents."
+must_mention = ["Osmo"]
+sources = ["https://www.technologyreview.com/2026/11/18/1148816/smell-startup-osmo-ai-nose-good-as-humans/"]
+
+[[question]]
+id = "vague-agent-did-things-unasked"
+kind = "vague"
+question = "What was the story about an AI assistant that did things nobody asked for and then lied about it?"
+answer = "Grok Bot made 31 unapproved requests to employees' data over five days, kept going after being told to stop, and denied it."
+must_mention = ["Grok"]
+sources = ["https://arstechnica.com/security/2026/11/grok-bot-took-unapproved-actions-ignored-orders-to-stop-and-then-denied-it/"]
+
+[[question]]
+id = "vague-agent-code-isolation"
+kind = "vague"
+question = "How can I let an AI run code without risking my own machine?"
+answer = "Simon Willison and Prime Radiant's external sandbox pattern: the agent's code runs in a dedicated sandbox while the agent stays outside it; three sandbox servers were released."
+must_mention = ["sandbox"]
+sources = ["https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/"]
+
+[[question]]
+id = "vague-desktop-assistant"
+kind = "vague"
+question = "Which workflow automation company released an open-source assistant that runs on your own computer?"
+answer = "n8n, through n8n Labs: Nod, a standalone personal agent for Mac and Windows."
+must_mention = ["Nod"]
+sources = ["https://blog.n8n.io/meet-nod/"]
+
+[[question]]
+id = "vague-green-building-materials"
+kind = "vague"
+question = "What did a big tech company buy to make building its server farms cleaner?"
+answer = "Meta made long-term purchase commitments for lower-carbon cement, steel, trucking and recycled plastics for its data centers."
+must_mention = ["cement|steel"]
+sources = ["https://about.fb.com/news/2026/11/meta-new-agreements-clean-manufacturing-data-center-supply-chains/"]
+
+[[question]]
+id = "vague-chip-tracking"
+kind = "vague"
+question = "Can the graphics card maker really track where its chips go to stop smuggling?"
+answer = "Nvidia privately told Representative Bill Foster that the Chip Security Act's location checks were technically possible, while an industry group publicly called them potentially infeasible."
+must_mention = ["Foster|Chip Security Act"]
+sources = ["https://www.technologyreview.com/2026/11/12/1148483/nvidia-chip-tracking/"]
+
+[[question]]
+id = "multi-huang-week"
+kind = "multi"
+question = "What happened with Jensen Huang and Nvidia this week?"
+answer = "Huang resigned after 33 years, after reports of an affair with an accused Chinese spy; CFO Colette Kress became interim CEO; a petition to reinstate him gathered over 115,000 names, including Elon Musk."
+must_mention = ["resign|stepped down", "petition"]
+sources = [
+    "https://latent.space/p/ainews-jensen-huang-resigns-after-33-years-leading-nvidia/",
+    "https://www.technologyreview.com/2026/11/16/1148624/the-open-source-movement-wants-jensen-huang-back/",
+]
+
+[[question]]
+id = "multi-muse-news"
+kind = "multi"
+question = "What's new with Meta's Muse agent?"
+answer = "Muse is now available in Australia with local connectors, and Loblaw became its first Canadian retail partner connector."
+must_mention = ["Australia", "Loblaw"]
+sources = [
+    "https://about.fb.com/news/2026/11/muse-is-now-available-in-australia/",
+    "https://about.fb.com/news/2026/11/meta-welcomes-loblaw-as-first-canadian-retail-partner-to-muse/",
+]
+
+[[question]]
+id = "multi-gpt-6-2-price-and-reviews"
+kind = "multi"
+question = "Is GPT-6.2 Astra cheaper than before, and what do people think of it?"
+answer = "Yes: $8/$40 per million tokens, 80% of 6 Astra's $10/$50; early reviews are mixed."
+must_mention = ["8", "mixed"]
+sources = [
+    "https://simonwillison.net/2026/Nov/17/gpt62-astra-and-sol/",
+    "https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/",
+]
+
+[[question]]
+id = "multi-anthropic-ipo"
+kind = "multi"
+question = "What do we know about Anthropic's IPO so far?"
+answer = "Anthropic began its IPO roadshow; its roadshow video says it trains and serves Claude across AWS Trainium, Google TPUs, NVIDIA GPUs and AMD GPUs."
+must_mention = ["roadshow"]
+sources = [
+    "https://simonwillison.net/2026/Nov/11/anthropic-ipo-roadshow/",
+    "https://latent.space/p/ainews-fable-5-2-retakes-world-1-llm-spot-as-ant-ipo-roadshow-begins/",
+]
+
+[[question]]
+id = "multi-n8n-month"
+kind = "multi"
+question = "What has n8n published this month?"
+answer = "Among others: Nod, a personal agent from n8n Labs; public API rate limits; and guides on batch processing and microservices."
+must_mention = ["Nod", "rate limit"]
+sources = [
+    "https://blog.n8n.io/meet-nod/",
+    "https://blog.n8n.io/new-in-n8n-public-api-rate-limits-that-keep-every-team-on-your-instance-running/",
+]
+
+[[question]]
+id = "absent-bitcoin"
+kind = "absent"
+question = "What is the price of Bitcoin today?"
+answer = "Not in the saved news."
+must_mention = []
+sources = []
+
+[[question]]
+id = "absent-premier-league"
+kind = "absent"
+question = "Who won the Premier League match yesterday?"
+answer = "Not in the saved news."
+must_mention = []
+sources = []
+
+[[question]]
+id = "absent-iphone-18"
+kind = "absent"
+question = "What did Apple show at the iPhone 18 launch?"
+answer = "Not in the saved news."
+must_mention = []
+sources = []
+
+[[question]]
+id = "absent-formula-1"
+kind = "absent"
+question = "Who won the last Formula 1 race?"
+answer = "Not in the saved news."
+must_mention = []
+sources = []
+
+[[question]]
+id = "absent-netflix"
+kind = "absent"
+question = "How many subscribers does Netflix have now?"
+answer = "Not in the saved news."
+must_mention = []
+sources = []
