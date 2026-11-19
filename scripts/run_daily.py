@@ -1,4 +1,4 @@
-"""Run the whole digest once a day: fetch, summarize, label, build, send.
+"""Run the whole digest once a day: fetch, summarize, label, brief, build, send.
 
 The schedule starts this every hour. It does nothing before the earliest hour in
 the settings, and nothing once the day's digest has been sent.
@@ -18,6 +18,7 @@ STEPS = (
     "fetch_news.py",
     "summarize_news.py",
     "label_topics.py",
+    "brief_digest.py",
     "build_digest.py",
     "send_digest.py",
 )

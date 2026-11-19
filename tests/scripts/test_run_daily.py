@@ -1,10 +1,11 @@
 import runpy
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from ai_workspace.core import config, llm
-from ai_workspace.digest import compose, deliver, fetch, summarize, topics
+from ai_workspace.digest import brief, compose, deliver, fetch, summarize, topics
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
 
@@ -29,6 +30,12 @@ def steps(monkeypatch, tmp_path):
         ran.append("label")
         return iter(())
 
+    def fake_brief(database, digest_date):
+        database.execute("SELECT 1")
+        assert digest_date == date.today().isoformat()
+        ran.append("brief")
+        return "", []
+
     def fake_build(database, digest_date):
         database.execute("SELECT 1")
         ran.append("build")
@@ -42,6 +49,7 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(fetch, "fetch_news", fake_fetch)
     monkeypatch.setattr(summarize, "summarize_news", fake_summarize)
     monkeypatch.setattr(topics, "label_topics", fake_label)
+    monkeypatch.setattr(brief, "make_brief", fake_brief)
     monkeypatch.setattr(compose, "build_digest", fake_build)
     monkeypatch.setattr(deliver, "send_to_discord", fake_send)
     monkeypatch.setattr(llm, "unload", lambda: ran.append("unload"))
@@ -54,7 +62,15 @@ def test_the_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
-    assert steps == ["fetch", "summarize", "label", "build", "send 1", "unload"]
+    assert steps == [
+        "fetch",
+        "summarize",
+        "label",
+        "brief",
+        "build",
+        "send 1",
+        "unload",
+    ]
 
 
 def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):

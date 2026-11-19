@@ -43,6 +43,19 @@ CREATE TABLE IF NOT EXISTS digest_items (
     url TEXT PRIMARY KEY REFERENCES articles (url),
     digest_date TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS overviews (
+    digest_date TEXT NOT NULL,
+    model TEXT NOT NULL,
+    overview TEXT NOT NULL,
+    PRIMARY KEY (digest_date, model)
+);
+CREATE TABLE IF NOT EXISTS top_stories (
+    digest_date TEXT NOT NULL,
+    model TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    url TEXT NOT NULL REFERENCES articles (url),
+    PRIMARY KEY (digest_date, model, rank)
+);
 CREATE TABLE IF NOT EXISTS sent_digests (
     digest_date TEXT PRIMARY KEY,
     sent_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -169,6 +182,42 @@ def claim_posts_for_digest(
         (model, digest_date),
     )
     return [(Article(*row[:5]), row[5]) for row in rows]
+
+
+def save_brief(
+    database: sqlite3.Connection,
+    digest_date: str,
+    model: str,
+    overview: str,
+    top_urls: list[str],
+) -> None:
+    """Save one day's overview and top stories, most important first, as one change."""
+    with database:
+        database.execute(
+            "INSERT INTO overviews (digest_date, model, overview) VALUES (?, ?, ?)",
+            (digest_date, model, overview),
+        )
+        database.executemany(
+            "INSERT INTO top_stories (digest_date, model, rank, url) VALUES (?, ?, ?, ?)",
+            [(digest_date, model, rank, url) for rank, url in enumerate(top_urls, 1)],
+        )
+
+
+def load_brief(
+    database: sqlite3.Connection, digest_date: str, model: str
+) -> tuple[str, list[str]] | None:
+    """Return one day's saved overview and top story addresses, or None if there is none yet."""
+    row = database.execute(
+        "SELECT overview FROM overviews WHERE digest_date = ? AND model = ?",
+        (digest_date, model),
+    ).fetchone()
+    if row is None:
+        return None
+    rows = database.execute(
+        "SELECT url FROM top_stories WHERE digest_date = ? AND model = ? ORDER BY rank",
+        (digest_date, model),
+    )
+    return row[0], [url for (url,) in rows]
 
 
 def digest_was_sent(database: sqlite3.Connection, digest_date: str) -> bool:

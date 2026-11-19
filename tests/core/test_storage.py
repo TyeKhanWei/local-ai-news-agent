@@ -6,7 +6,9 @@ from ai_workspace.core.storage import (
     articles_without_summary,
     articles_without_topic,
     claim_posts_for_digest,
+    load_brief,
     open_database,
+    save_brief,
     save_new_articles,
     save_summary,
     save_topic,
@@ -134,3 +136,14 @@ def test_a_digest_counts_as_sent_only_after_it_is_marked(database):
 
     assert storage.digest_was_sent(database, "2026-11-14")
     assert not storage.digest_was_sent(database, "2026-11-15")
+
+
+def test_a_saved_brief_comes_back_for_its_day_and_model_only(database):
+    urls = ["https://example.com/b", "https://example.com/a"]
+    save_new_articles(database, [article(url) for url in urls])
+
+    save_brief(database, "2026-11-19", "model-a", "The overview.", urls)
+
+    assert load_brief(database, "2026-11-19", "model-a") == ("The overview.", urls)
+    assert load_brief(database, "2026-11-19", "model-b") is None
+    assert load_brief(database, "2026-11-20", "model-a") is None
