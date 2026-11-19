@@ -80,9 +80,14 @@ def cited_sources(reply: str) -> list[str]:
 
 def found_source(question: Question, reply: str) -> bool | None:
     """Say whether the reply cites one of the question's sources; None when there is none to find."""
+    return includes_source(question, cited_sources(reply))
+
+
+def includes_source(question: Question, urls: list[str]) -> bool | None:
+    """Say whether the addresses include one of the question's sources; None when there is none to find."""
     if not question.sources:
         return None
-    return bool(set(cited_sources(reply)) & set(question.sources))
+    return bool(set(urls) & set(question.sources))
 
 
 def score_by_kind(results: list[tuple[Question, bool]]) -> dict[str, tuple[int, int]]:

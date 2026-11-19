@@ -51,6 +51,8 @@ CHAT_DAYS = 7
 # the one before, so a fact cut at a boundary is still whole in one piece.
 CHUNK_WORDS = 150
 CHUNK_OVERLAP_WORDS = 30
+# How many of the closest chunks a search returns.
+TOP_CHUNKS = 5
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")

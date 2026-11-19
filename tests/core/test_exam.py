@@ -95,3 +95,11 @@ def test_scores_are_counted_per_kind_and_in_total(loaded):
         "absent": (0, 1),
         "total": (1, 3),
     }
+
+
+def test_a_list_of_addresses_includes_a_source_when_one_of_them_matches(loaded):
+    question, absent = loaded.questions
+
+    assert exam.includes_source(question, ["https://x.com", "https://example.com/grok"])
+    assert exam.includes_source(question, ["https://x.com"]) is False
+    assert exam.includes_source(absent, ["https://x.com"]) is None

@@ -17,6 +17,16 @@ class Article:
     content: str
 
 
+@dataclass(frozen=True)
+class Chunk:
+    """One piece of an article, with the numbers that capture its meaning."""
+
+    article: Article
+    number: int  # its place in the article, from 0
+    text: str
+    vector: list[float]
+
+
 # Every table in the database. An article's web address ties them together.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
@@ -217,6 +227,27 @@ def save_chunks(
                 for number, (text, vector) in enumerate(chunks)
             ],
         )
+
+
+def load_chunks(database: sqlite3.Connection, model: str, until: str) -> list[Chunk]:
+    """Return every chunk this embedding model made from articles published up to a time.
+
+    An article without a date is included: its time is unknown, not late.
+    """
+    rows = database.execute(
+        """
+        SELECT a.source, a.url, a.title, a.published, a.content, c.number, c.text, c.vector
+        FROM chunks c
+        JOIN articles a ON a.url = c.url
+        WHERE c.model = ? AND (a.published <= ? OR a.published IS NULL)
+        ORDER BY a.published, a.url, c.number
+        """,
+        (model, until),
+    )
+    return [
+        Chunk(Article(*row[:5]), row[5], row[6], vector_from_bytes(row[7]))
+        for row in rows
+    ]
 
 
 def claim_posts_for_digest(

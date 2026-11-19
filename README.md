@@ -99,10 +99,16 @@ uv run scripts/index_news.py
 This cuts every saved article into chunks of about 150 words and turns each chunk into 768 numbers that capture its meaning, using a small local embedding model (378 MB). Chunks are saved, so a second run only does new articles. All 2,828 articles took about two minutes.
 
 ```bash
+uv run scripts/score_retrieval.py
+```
+
+This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the five closest chunks come from a right source. It found one for 16 of the 19 questions that have an answer, in under half a second each.
+
+```bash
 uv run scripts/score_title_match.py
 ```
 
-This asks today's Kopi the 24 test questions in `evals/news_questions.toml` and saves the score in `evals/results/`. It scored 14/24; search by meaning has to beat that.
+This asks today's Kopi the same questions and saves the score in `evals/results/`. It scored 14/24; search by meaning has to beat that.
 
 ## Checks
 
