@@ -1,18 +1,26 @@
-"""A Discord bot that answers its owner when they mention it.
+"""A Discord bot that answers its owner's questions about the news when they mention it.
 
 The bot keeps a live connection to Discord while it runs. Only messages that
 mention the bot reach it, so it needs no access to the rest of the channel.
 """
 
+import asyncio
 import time
+from contextlib import closing
 from datetime import UTC, datetime
 
 import discord
 
+from ai_workspace.chat.answer import answer
 from ai_workspace.core import config
+from ai_workspace.core.storage import open_database
 
 NO_PINGS = discord.AllowedMentions.none()  # a reply must never ping anyone
-GREETING = "hi 👋"
+GREETING = (
+    "hi 👋 Ask me about a story from the news, like: @Kopi what's new with GPT-6.2?"
+)
+MODEL_DOWN = "Sorry, the local model didn't answer. Is Ollama running?"
+MESSAGE_LIMIT = 2000  # Discord refuses a longer message
 # All the bot needs: see the channel, read the message it is replying to, and reply.
 PERMISSIONS = discord.Permissions(
     view_channel=True, send_messages=True, read_message_history=True
@@ -22,6 +30,28 @@ PERMISSIONS = discord.Permissions(
 def should_answer(author_id: int, owner_id: int, mentioned: bool) -> bool:
     """Answer only a message that mentions the bot and comes from its owner."""
     return mentioned and author_id == owner_id
+
+
+def question_from(content: str, bot_id: int) -> str:
+    """Return the message without the mention of the bot."""
+    for mention in (f"<@{bot_id}>", f"<@!{bot_id}>"):
+        content = content.replace(mention, " ")
+    return " ".join(content.split())
+
+
+def reply_to(question: str) -> str:
+    """Answer one question, with its own database connection.
+
+    It runs outside the bot's event loop, so the slow model call never stops the
+    bot from talking to Discord.
+    """
+    if not question:
+        return GREETING
+    with closing(open_database(config.DATABASE_PATH)) as database:
+        try:
+            return answer(question, database)
+        except OSError:  # the model could not be reached or timed out
+            return MODEL_DOWN
 
 
 class NewsBot(discord.Client):
@@ -46,11 +76,14 @@ class NewsBot(discord.Client):
         if should_answer(message.author.id, self.owner_id, mentioned):
             arrived = (datetime.now(UTC) - message.created_at).total_seconds()
             start = time.perf_counter()
-            await message.reply(GREETING, allowed_mentions=NO_PINGS)
+            question = question_from(message.content, self.user.id)
+            async with message.channel.typing():  # "Kopi is typing…" while it thinks
+                reply = await asyncio.to_thread(reply_to, question)
+            await message.reply(reply[:MESSAGE_LIMIT], allowed_mentions=NO_PINGS)
             # Timings only: what was said stays out of the log.
             print(
                 f"replied: message reached the bot after {arrived:.2f} s,"
-                f" reply took {time.perf_counter() - start:.2f} s,"
+                f" answer took {time.perf_counter() - start:.2f} s,"
                 f" connection delay {self.latency:.2f} s",
                 flush=True,
             )

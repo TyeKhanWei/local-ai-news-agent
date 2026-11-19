@@ -1,3 +1,4 @@
+from ai_workspace.core import web
 from ai_workspace.digest import feeds
 from ai_workspace.digest.fetch import SourceResult, fetch_news
 
@@ -19,7 +20,7 @@ def use_two_sources(monkeypatch):
         return FEED
 
     monkeypatch.setattr(feeds, "load_sources", lambda: sources)
-    monkeypatch.setattr(feeds, "download", fake_download)
+    monkeypatch.setattr(web, "download", fake_download)
 
 
 def test_a_failing_source_is_reported_and_the_rest_carry_on(monkeypatch, database):

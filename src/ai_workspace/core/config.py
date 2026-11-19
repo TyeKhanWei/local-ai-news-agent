@@ -29,7 +29,7 @@ REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it an
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
 WEB_TIMEOUT_SECONDS = 30
-FEED_MAX_BYTES = 10_000_000
+WEB_MAX_BYTES = 10_000_000
 WEB_USER_AGENT = "Mozilla/5.0 (compatible; feed-reader/0.1)"
 
 # Only posts this recent are summarized and put into a digest.
@@ -42,6 +42,8 @@ SUMMARY_MAX_CHARS = 6000
 TOPIC_MAX_CHARS = 1500
 # How many stories the model picks as the day's most important.
 TOP_STORIES = 5
+# How far back Kopi looks for the story a question is about.
+CHAT_DAYS = 7
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")

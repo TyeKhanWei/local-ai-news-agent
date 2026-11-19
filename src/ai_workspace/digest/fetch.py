@@ -3,6 +3,7 @@
 import sqlite3
 from dataclasses import dataclass
 
+from ai_workspace.core import web
 from ai_workspace.core.storage import save_new_articles
 from ai_workspace.digest import feeds
 
@@ -25,7 +26,7 @@ def fetch_news(database: sqlite3.Connection) -> list[SourceResult]:
     results = []
     for source in feeds.load_sources():
         try:
-            articles = feeds.parse_feed(feeds.download(source["url"]), source["name"])
+            articles = feeds.parse_feed(web.download(source["url"]), source["name"])
         except feeds.FEED_ERRORS as error:
             message = f"{type(error).__name__}: {error}"
             results.append(SourceResult(source["name"], error=message))

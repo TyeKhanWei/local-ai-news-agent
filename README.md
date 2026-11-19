@@ -79,7 +79,7 @@ This asks macOS to start `scripts/run_daily.py` at the top of every hour while t
 uv run scripts/chat_bot.py
 ```
 
-This connects the Discord bot Kopi and keeps it running until you press Ctrl+C. Mention it in your server (`@Kopi hi`) and it replies. It answers only the person who created it on the [Discord developer site](https://discord.com/developers/applications), and only messages that mention it. It needs the bot's token in `.env` as `DISCORD_BOT_TOKEN`; on its first start it prints the link that adds it to a server.
+This connects the Discord bot Kopi and keeps it running until you press Ctrl+C. Mention it in your server with a question about a recent story, such as `@Kopi what's new in GPT-6.2?`. Kopi finds the post from the last week whose title shares the most words with the question, reads it (downloading the web page when the feed gave only a teaser), and has the local model answer in up to three sentences, with a link to the story underneath. An answer takes about 10–20 seconds. It answers only the person who created it on the [Discord developer site](https://discord.com/developers/applications), and only messages that mention it. It needs the bot's token in `.env` as `DISCORD_BOT_TOKEN`; on its first start it prints the link that adds it to a server.
 
 ## Checks
 

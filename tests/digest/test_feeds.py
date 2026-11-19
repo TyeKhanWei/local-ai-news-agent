@@ -1,8 +1,3 @@
-import io
-
-import pytest
-
-from ai_workspace.core import config
 from ai_workspace.core.storage import Article
 from ai_workspace.digest import feeds
 
@@ -81,26 +76,6 @@ def test_an_atom_entry_becomes_an_article():
             content="<p>The longer text of the entry.</p>",
         )
     ]
-
-
-@pytest.mark.parametrize("address", ["file:///etc/hosts", "http://example.com/feed"])
-def test_download_refuses_anything_but_https(address):
-    with pytest.raises(OSError, match="unknown url type"):
-        feeds.download(address)
-
-
-def test_download_uses_the_timeout_and_the_size_limit(monkeypatch):
-    opened = []
-
-    def fake_open(url, timeout):
-        opened.append((url, timeout))
-        return io.BytesIO(b"x" * 50)
-
-    monkeypatch.setattr(config, "FEED_MAX_BYTES", 10)
-    monkeypatch.setattr(feeds._https_only, "open", fake_open)
-
-    assert feeds.download("https://example.com/feed") == b"x" * 10
-    assert opened == [("https://example.com/feed", config.WEB_TIMEOUT_SECONDS)]
 
 
 def test_every_source_has_a_name_and_an_https_address():

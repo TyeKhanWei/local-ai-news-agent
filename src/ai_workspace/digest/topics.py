@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from ai_workspace.core import config
 from ai_workspace.core.llm import chat
 from ai_workspace.core.storage import Article, articles_without_topic, save_topic
-from ai_workspace.digest.summarize import plain_text
+from ai_workspace.core.text import plain_text
 
 TOPICS = ("models", "tools", "research", "business", "engineering")
 OTHER = "other"  # for a reply that names none of the topics

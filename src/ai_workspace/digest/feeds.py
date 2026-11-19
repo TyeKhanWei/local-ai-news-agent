@@ -1,14 +1,12 @@
 """News feeds: which ones to read, how to download one, and how to read the posts in it."""
 
-import http.client
 import tomllib
-import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from ai_workspace.core import config
+from ai_workspace.core import web
 from ai_workspace.core.storage import Article
 
 SOURCES_FILE = Path(__file__).with_name("sources.toml")
@@ -16,31 +14,13 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 RSS_FULL_TEXT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
 # Everything that can go wrong while reading one feed: the network, the server, the XML.
-FEED_ERRORS = (OSError, http.client.HTTPException, ET.ParseError)
-
-# This opener speaks HTTPS and nothing else, so no address can make it read a local file.
-_https_only = urllib.request.OpenerDirector()
-for _handler in (
-    urllib.request.HTTPSHandler,
-    urllib.request.HTTPRedirectHandler,
-    urllib.request.HTTPDefaultErrorHandler,
-    urllib.request.HTTPErrorProcessor,
-    urllib.request.UnknownHandler,
-):
-    _https_only.add_handler(_handler())
-_https_only.addheaders = [("User-Agent", config.WEB_USER_AGENT)]
+FEED_ERRORS = (*web.WEB_ERRORS, ET.ParseError)
 
 
 def load_sources() -> list[dict[str, str]]:
     """Return the news sources listed in sources.toml, each with a name and a url."""
     with SOURCES_FILE.open("rb") as file:
         return tomllib.load(file)["source"]
-
-
-def download(url: str) -> bytes:
-    """Fetch one feed and return its raw contents."""
-    with _https_only.open(url, timeout=config.WEB_TIMEOUT_SECONDS) as response:
-        return response.read(config.FEED_MAX_BYTES)
 
 
 def parse_feed(data: bytes, source: str) -> list[Article]:

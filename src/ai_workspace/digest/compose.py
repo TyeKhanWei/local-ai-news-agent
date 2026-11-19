@@ -15,7 +15,7 @@ from ai_workspace.core.storage import (
     load_brief,
     topics_for_digest,
 )
-from ai_workspace.digest.summarize import plain_text
+from ai_workspace.core.text import plain_text
 
 type Card = dict[str, object]  # one Discord embed
 type Post = tuple[Article, str | None]  # a post and its summary, if it has one
