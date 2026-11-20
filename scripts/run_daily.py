@@ -1,5 +1,9 @@
 """Run the whole digest once a day: fetch, summarize, label, brief, build, send.
 
+Then it indexes the new articles, so Kopi can find them by meaning. That comes last,
+after the chat model is unloaded, so only one model is in memory at a time and the
+digest is never late because of it.
+
 The schedule starts this every hour. It does nothing before the earliest hour in
 the settings, and nothing once the day's digest has been sent.
 
@@ -38,3 +42,4 @@ else:
     for step in STEPS:
         runpy.run_path(str(Path(__file__).with_name(step)), run_name="__main__")
     llm.unload()  # free the model's memory now instead of five minutes later
+    runpy.run_path(str(Path(__file__).with_name("index_news.py")), run_name="__main__")

@@ -6,6 +6,7 @@ import pytest
 
 from ai_workspace.core import config, llm
 from ai_workspace.digest import brief, compose, deliver, fetch, summarize, topics
+from ai_workspace.rag import chunks
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
 
@@ -44,6 +45,11 @@ def steps(monkeypatch, tmp_path):
     def fake_send(messages):
         ran.append(f"send {len(messages)}")
 
+    def fake_index(database):
+        database.execute("SELECT 1")
+        ran.append("index")
+        return iter(())
+
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
     monkeypatch.setattr(config, "DIGEST_DIR", tmp_path / "digests")
     monkeypatch.setattr(fetch, "fetch_news", fake_fetch)
@@ -52,6 +58,7 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(brief, "make_brief", fake_brief)
     monkeypatch.setattr(compose, "build_digest", fake_build)
     monkeypatch.setattr(deliver, "send_to_discord", fake_send)
+    monkeypatch.setattr(chunks, "index_articles", fake_index)
     monkeypatch.setattr(llm, "unload", lambda: ran.append("unload"))
     return ran
 
@@ -70,6 +77,7 @@ def test_the_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
         "build",
         "send 1",
         "unload",
+        "index",  # after the chat model is unloaded: one model at a time
     ]
 
 
