@@ -104,6 +104,8 @@ uv run scripts/score_retrieval.py
 
 This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the five closest chunks come from a right source. It found one for 16 of the 19 questions that have an answer, in under half a second each.
 
+The answer step (`src/ai_workspace/rag/answer.py`) puts those five chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 5–25 seconds.
+
 ```bash
 uv run scripts/score_title_match.py
 ```
