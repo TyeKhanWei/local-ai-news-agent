@@ -1,10 +1,13 @@
 """Mark answers to the test questions in evals/: the same exam for every search method."""
 
 import re
+import sqlite3
 import tomllib
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from pathlib import Path
+from time import perf_counter
 
 # Ways a reply says the news does not hold the answer: right for an "absent" question.
 DOES_NOT_KNOW = (
@@ -88,6 +91,47 @@ def includes_source(question: Question, urls: list[str]) -> bool | None:
     if not question.sources:
         return None
     return bool(set(urls) & set(question.sources))
+
+
+@dataclass(frozen=True)
+class Marked:
+    """One reply to a test question, with its marks and how long it took."""
+
+    question: Question
+    reply: str
+    correct: bool
+    found_source: bool | None
+    seconds: float
+
+    def record(self) -> dict:
+        """The reply as it is saved in a result file."""
+        return {
+            "id": self.question.id,
+            "kind": self.question.kind,
+            "correct": self.correct,
+            "found_source": self.found_source,
+            "seconds": self.seconds,
+            "reply": self.reply,
+        }
+
+
+def take_exam(
+    exam: Exam,
+    answer: Callable[[str, sqlite3.Connection, datetime], str],
+    database: sqlite3.Connection,
+) -> Iterator[Marked]:
+    """Ask every question as of the exam's moment and mark each reply as it comes."""
+    for question in exam.questions:
+        start = perf_counter()
+        reply = answer(question.question, database, exam.moment)
+        seconds = round(perf_counter() - start, 1)
+        yield Marked(
+            question,
+            reply,
+            is_correct(question, reply),
+            found_source(question, reply),
+            seconds,
+        )
 
 
 def score_by_kind(results: list[tuple[Question, bool]]) -> dict[str, tuple[int, int]]:

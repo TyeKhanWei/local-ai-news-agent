@@ -1,7 +1,7 @@
 """Score one way of answering on the test questions, so methods compare on the same exam.
 
 title-match: today's Kopi, which finds one story by its title words (the baseline).
-rag: search by meaning, then answer from the five closest chunks with citations.
+rag: search by meaning, then answer from the closest chunks with citations.
 Each question goes through the local model, so a run takes several minutes.
 
 Usage: uv run scripts/score_answers.py title-match|rag
@@ -10,13 +10,12 @@ The result is saved in evals/results/.
 
 import json
 import sys
-import time
 from contextlib import closing
 from datetime import UTC, datetime
 
 from ai_workspace.chat import answer as title_match
 from ai_workspace.core import config
-from ai_workspace.core.exam import found_source, is_correct, load_exam, score_by_kind
+from ai_workspace.core.exam import load_exam, score_by_kind, take_exam
 from ai_workspace.core.storage import open_database
 from ai_workspace.rag import answer as rag
 
@@ -28,25 +27,15 @@ METHOD = sys.argv[1]
 exam = load_exam(config.EVALS_DIR / "news_questions.toml")
 results, records = [], []
 with closing(open_database(config.DATABASE_PATH)) as database:
-    for question in exam.questions:
-        start = time.perf_counter()
-        reply = METHODS[METHOD].answer(question.question, database, exam.moment)
-        seconds = round(time.perf_counter() - start, 1)
-        correct = is_correct(question, reply)
-        source = found_source(question, reply)
-        results.append((question, correct))
-        records.append(
-            {
-                "id": question.id,
-                "kind": question.kind,
-                "correct": correct,
-                "found_source": source,
-                "seconds": seconds,
-                "reply": reply,
-            }
+    for marked in take_exam(exam, METHODS[METHOD].answer, database):
+        results.append((marked.question, marked.correct))
+        records.append(marked.record())
+        mark = "right" if marked.correct else "wrong"
+        print(
+            f"{mark:6}{marked.seconds:6.1f} s  source {marked.found_source}"
+            f"  {marked.question.id}",
+            flush=True,
         )
-        mark = "right" if correct else "wrong"
-        print(f"{mark:6}{seconds:6.1f} s  source {source}  {question.id}", flush=True)
 
 scores = score_by_kind(results)
 run_at = datetime.now(UTC)

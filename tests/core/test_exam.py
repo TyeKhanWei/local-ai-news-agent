@@ -103,3 +103,28 @@ def test_a_list_of_addresses_includes_a_source_when_one_of_them_matches(loaded):
     assert exam.includes_source(question, ["https://x.com", "https://example.com/grok"])
     assert exam.includes_source(question, ["https://x.com"]) is False
     assert exam.includes_source(absent, ["https://x.com"]) is None
+
+
+def test_taking_an_exam_asks_every_question_as_of_its_moment_and_marks_it(loaded):
+    asked = []
+
+    def fake_answer(question, database, now):
+        asked.append((question, database, now))
+        return "It made 31 requests over 5 days.\n-# From X: [T](<https://x.com>)"
+
+    marked = list(exam.take_exam(loaded, fake_answer, "the database"))
+
+    assert asked == [
+        ("How many requests?", "the database", loaded.moment),
+        ("Bitcoin price?", "the database", loaded.moment),
+    ]
+    assert [answer.correct for answer in marked] == [True, False]
+    assert [answer.found_source for answer in marked] == [False, None]
+    assert marked[0].record() == {
+        "id": "fact-one",
+        "kind": "fact",
+        "correct": True,
+        "found_source": False,
+        "seconds": marked[0].seconds,
+        "reply": "It made 31 requests over 5 days.\n-# From X: [T](<https://x.com>)",
+    }

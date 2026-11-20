@@ -51,8 +51,10 @@ CHAT_DAYS = 7
 # the one before, so a fact cut at a boundary is still whole in one piece.
 CHUNK_WORDS = 150
 CHUNK_OVERLAP_WORDS = 30
-# How many of the closest chunks a search returns: 10 scored 19/24, 5 scored 18/24 but answered faster.
-TOP_CHUNKS = 10
+# How many of the closest chunks a search returns. From 5 to 15 the answers scored about
+# 18/24 on average over repeated runs; 8 finds a right source for 17/19 questions (5
+# finds 16) and keeps the prompt short. See scripts/sweep_seats.py.
+TOP_CHUNKS = 8
 
 # The secret address of the Discord webhook that receives the digest, from .env.
 DISCORD_WEBHOOK_URL = read_env_file(PROJECT_DIR / ".env").get("DISCORD_WEBHOOK_URL", "")
