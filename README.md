@@ -102,16 +102,16 @@ This cuts every saved article into chunks of about 150 words and turns each chun
 uv run scripts/score_retrieval.py
 ```
 
-This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the five closest chunks come from a right source. It found one for 16 of the 19 questions that have an answer, in under half a second each.
+This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the ten closest chunks come from a right source. It found one for 17 of the 19 questions that have an answer, in under half a second each.
 
-The answer step (`src/ai_workspace/rag/answer.py`) puts those five chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 5–25 seconds.
+The answer step (`src/ai_workspace/rag/answer.py`) puts those ten chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 10–35 seconds.
 
 ```bash
 uv run scripts/score_answers.py title-match
 uv run scripts/score_answers.py rag
 ```
 
-This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the five closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG 18/24, at about 8 and 13 seconds an answer.
+This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the ten closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG 19/24, at about 8 and 22 seconds an answer. The number of chunks is `TOP_CHUNKS` in `src/ai_workspace/core/config.py`; with five, RAG scored 18/24 at 13 seconds.
 
 ## Checks
 
