@@ -89,7 +89,7 @@ scripts/kopi.sh on
 
 This asks macOS to start Kopi now and every time you log in, and to restart it 30 seconds after it stops for any reason. `scripts/kopi.sh off` stops it, and `scripts/kopi.sh status` says which it is. Its log is `~/Library/Logs/ai-workspace/kopi.log`. Waiting for a question, Kopi uses about 80 MB; the model takes about 8 GB while it answers and is unloaded after five quiet minutes.
 
-## Search the news by meaning (in progress)
+## Ask the news by meaning (RAG, in progress)
 
 ```bash
 ollama pull embeddinggemma-2:270m
@@ -107,10 +107,11 @@ This searches by meaning for each of the 24 test questions in `evals/news_questi
 The answer step (`src/ai_workspace/rag/answer.py`) puts those five chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 5–25 seconds.
 
 ```bash
-uv run scripts/score_title_match.py
+uv run scripts/score_answers.py title-match
+uv run scripts/score_answers.py rag
 ```
 
-This asks today's Kopi the same questions and saves the score in `evals/results/`. It scored 14/24; search by meaning has to beat that.
+This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the five closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG 18/24, at about 8 and 13 seconds an answer.
 
 ## Checks
 

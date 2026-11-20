@@ -1,11 +1,15 @@
 import json
 import runpy
+import sys
 from pathlib import Path
 
-from ai_workspace.chat import answer
-from ai_workspace.core import config
+import pytest
 
-SCRIPT = str(Path(__file__).parents[2] / "scripts" / "score_title_match.py")
+from ai_workspace.chat import answer as title_match
+from ai_workspace.core import config
+from ai_workspace.rag import answer as rag
+
+SCRIPT = str(Path(__file__).parents[2] / "scripts" / "score_answers.py")
 EXAM = """
 asked_on = "2026-11-19"
 
@@ -27,8 +31,12 @@ sources = []
 """
 
 
+@pytest.mark.parametrize(
+    ("method", "module", "other"),
+    [("title-match", title_match, rag), ("rag", rag, title_match)],
+)
 def test_every_question_is_asked_as_of_the_exam_date_and_the_score_is_saved(
-    monkeypatch, tmp_path, capsys
+    monkeypatch, tmp_path, capsys, method, module, other
 ):
     asked = []
 
@@ -40,7 +48,9 @@ def test_every_question_is_asked_as_of_the_exam_date_and_the_score_is_saved(
     (tmp_path / "news_questions.toml").write_text(EXAM, encoding="utf-8")
     monkeypatch.setattr(config, "EVALS_DIR", tmp_path)
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
-    monkeypatch.setattr(answer, "answer", fake_answer)
+    monkeypatch.setattr(module, "answer", fake_answer)
+    monkeypatch.setattr(other, "answer", lambda *_: pytest.fail("wrong method"))
+    monkeypatch.setattr(sys, "argv", ["score_answers.py", method])
 
     runpy.run_path(SCRIPT, run_name="__main__")
 
@@ -48,8 +58,21 @@ def test_every_question_is_asked_as_of_the_exam_date_and_the_score_is_saved(
         ("How many requests?", "2026-11-19T00:00:00+00:00"),
         ("Bitcoin price?", "2026-11-19T00:00:00+00:00"),
     ]
-    [saved] = (tmp_path / "results").glob("*-title-match.json")
+    [saved] = (tmp_path / "results").glob(f"*-{method}.json")
     result = json.loads(saved.read_text(encoding="utf-8"))
+    assert result["method"] == method
     assert result["scores"] == {"fact": "1/1", "absent": "0/1", "total": "1/2"}
     assert result["answers"][0]["found_source"] is True
     assert "fact 1/1  absent 0/1  total 1/2" in capsys.readouterr().out
+
+
+def test_an_unknown_method_stops_with_the_usage(monkeypatch, tmp_path):
+    (tmp_path / "news_questions.toml").write_text(EXAM, encoding="utf-8")
+    monkeypatch.setattr(config, "EVALS_DIR", tmp_path)
+    monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
+    monkeypatch.setattr(title_match, "answer", lambda *_: pytest.fail("asked"))
+    monkeypatch.setattr(rag, "answer", lambda *_: pytest.fail("asked"))
+    monkeypatch.setattr(sys, "argv", ["score_answers.py", "magic"])
+
+    with pytest.raises(SystemExit, match="Usage"):
+        runpy.run_path(SCRIPT, run_name="__main__")
