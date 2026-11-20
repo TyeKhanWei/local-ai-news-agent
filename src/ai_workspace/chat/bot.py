@@ -2,23 +2,29 @@
 
 The bot keeps a live connection to Discord while it runs. Only messages that
 mention the bot reach it, so it needs no access to the rest of the channel.
+How a question is answered is handed in when the bot starts, so the bot does not
+depend on any one way of searching the news.
 """
 
 import asyncio
+import sqlite3
 import time
+from collections.abc import Callable
 from contextlib import closing
 from datetime import UTC, date, datetime
 
 import discord
 
-from ai_workspace.chat.answer import answer
 from ai_workspace.chat.resend import asked_day, load_digest, wants_digest
 from ai_workspace.core import config
 from ai_workspace.core.storage import open_database
 
+# Answers a question from the news in the database, as of a moment.
+Answer = Callable[[str, sqlite3.Connection, datetime], str]
+
 NO_PINGS = discord.AllowedMentions.none()  # a reply must never ping anyone
 GREETING = (
-    "hi 👋 Ask me about a story from the news, like: @Kopi what's new with GPT-6.2?"
+    "hi 👋 Ask me anything about the saved news, like: @Kopi what happened with Nvidia?"
     " Or ask me to resend today's news, yesterday's, or a day's like 18 Nov."
 )
 NO_DIGEST = "There is no digest to resend yet. The next one goes out after 8:00."
@@ -43,7 +49,7 @@ def question_from(content: str, bot_id: int) -> str:
     return " ".join(content.split())
 
 
-def reply_to(question: str) -> str:
+def reply_to(question: str, answer: Answer) -> str:
     """Answer one question, with its own database connection.
 
     It runs outside the bot's event loop, so the slow model call never stops the
@@ -61,8 +67,9 @@ def reply_to(question: str) -> str:
 class NewsBot(discord.Client):
     """Listens for mentions from the owner and replies to them."""
 
-    def __init__(self) -> None:
+    def __init__(self, answer: Answer) -> None:
         super().__init__(intents=discord.Intents.default())
+        self.answer = answer
         self.owner_id = 0
 
     async def on_ready(self) -> None:
@@ -85,7 +92,7 @@ class NewsBot(discord.Client):
                 await self.resend_digest(message)
                 return
             async with message.channel.typing():  # "Kopi is typing…" while it thinks
-                reply = await asyncio.to_thread(reply_to, question)
+                reply = await asyncio.to_thread(reply_to, question, self.answer)
             await message.reply(reply[:MESSAGE_LIMIT], allowed_mentions=NO_PINGS)
             # Timings only: what was said stays out of the log.
             print(
@@ -118,6 +125,6 @@ class NewsBot(discord.Client):
         print(f"resent the digest: {len(digest)} messages", flush=True)
 
 
-def run() -> None:
-    """Connect to Discord and answer until stopped."""
-    NewsBot().run(config.DISCORD_BOT_TOKEN, log_handler=None)
+def run(answer: Answer) -> None:
+    """Connect to Discord and answer with `answer` until stopped."""
+    NewsBot(answer).run(config.DISCORD_BOT_TOKEN, log_handler=None)

@@ -79,7 +79,7 @@ This asks macOS to start `scripts/run_daily.py` at the top of every hour while t
 uv run scripts/chat_bot.py
 ```
 
-This connects the Discord bot Kopi and keeps it running until you press Ctrl+C. Mention it in your server with a question about a recent story, such as `@Kopi what's new in GPT-6.2?`. Kopi finds the post from the last week whose title shares the most words with the question, reads it (downloading the web page when the feed gave only a teaser), and has the local model answer in up to three sentences, with a link to the story underneath. An answer takes about 10–20 seconds. Ask it to resend the news and it posts a saved digest again in that channel, without the model: the newest one, or the day you name (today, yesterday, a weekday, or a date like 18 Nov, 18/11 or 2026-11-18). It answers only the person who created it on the [Discord developer site](https://discord.com/developers/applications), and only messages that mention it. It needs the bot's token in `.env` as `DISCORD_BOT_TOKEN`; on its first start it prints the link that adds it to a server.
+This connects the Discord bot Kopi and keeps it running until you press Ctrl+C. Mention it in your server with a question about the news, such as `@Kopi what happened with Nvidia this week?`. Kopi searches every saved article by meaning (see below), has the local model answer from the eight closest chunks, and lists the articles the answer cites underneath, numbered like the answer. An answer takes about 10–30 seconds. Ask it to resend the news and it posts a saved digest again in that channel, without the model: the newest one, or the day you name (today, yesterday, a weekday, or a date like 18 Nov, 18/11 or 2026-11-18). It answers only the person who created it on the [Discord developer site](https://discord.com/developers/applications), and only messages that mention it. It needs the bot's token in `.env` as `DISCORD_BOT_TOKEN`; on its first start it prints the link that adds it to a server.
 
 To keep Kopi running in the background instead:
 
@@ -102,16 +102,22 @@ This cuts every saved article into chunks of about 150 words and turns each chun
 uv run scripts/score_retrieval.py
 ```
 
-This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the ten closest chunks come from a right source. It found one for 17 of the 19 questions that have an answer, in under half a second each.
+This searches by meaning for each of the 24 test questions in `evals/news_questions.toml` and checks whether the eight closest chunks come from a right source. It found one for 17 of the 19 questions that have an answer, in under half a second each.
 
-The answer step (`src/ai_workspace/rag/answer.py`) puts those ten chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 10–35 seconds.
+The answer step (`src/ai_workspace/rag/answer.py`) puts those eight chunks into the prompt as numbered excerpts with their source and date. The local model answers only from them, writes the excerpt number after each fact, like [2], and says it couldn't find the answer when the excerpts don't hold it. Each cited number becomes a link to its article under the answer. An answer takes about 10–30 seconds.
 
 ```bash
 uv run scripts/score_answers.py title-match
 uv run scripts/score_answers.py rag
 ```
 
-This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the ten closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG 19/24, at about 8 and 22 seconds an answer. The number of chunks is `TOP_CHUNKS` in `src/ai_workspace/core/config.py`; with five, RAG scored 18/24 at 13 seconds.
+This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG about 18/24.
+
+```bash
+uv run scripts/sweep_seats.py 2 5 10
+```
+
+This scores RAG with different numbers of chunks (here 5 and 10), two runs each, because the model's replies vary a little between runs. Every count from 5 to 15 averaged about 18/24, while more chunks made answers slower; 8 is used, the fewest that find a right source for 17 of the 19 answerable questions. The number is `TOP_CHUNKS` in `src/ai_workspace/core/config.py`.
 
 ## Checks
 
