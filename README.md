@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Phase 0 is complete: a script sends a question to the local model and prints the reply. Phase 1, the AI news digest, has started: scripts fetch the posts from 16 news sources into a local database and have the local model summarize the recent ones.
+Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Next is Phase 4: rating digest items and fine-tuning a small model on the ratings.
 
 ## Setup
 
