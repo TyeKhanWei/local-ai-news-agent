@@ -11,8 +11,11 @@ WEBHOOK_PREFIX = "https://discord.com/api/webhooks/"
 NO_LINK_PREVIEWS = 4  # Discord's SUPPRESS_EMBEDS flag: no preview card under each link
 
 
-def send_to_discord(messages: Sequence[Mapping[str, object]]) -> None:
-    """Post the messages, in order, to the Discord channel behind the webhook in .env."""
+def send_to_discord(messages: Sequence[Mapping[str, object]]) -> list[int]:
+    """Post the messages, in order, to the Discord channel behind the webhook in .env.
+
+    Returns the id Discord gave each message, in the same order.
+    """
     webhook = config.DISCORD_WEBHOOK_URL
     if not webhook.startswith(WEBHOOK_PREFIX):
         raise ValueError(
@@ -21,17 +24,24 @@ def send_to_discord(messages: Sequence[Mapping[str, object]]) -> None:
     # Only the part after the fixed Discord address comes from the secret,
     # so the request can go nowhere but Discord.
     path = webhook.removeprefix(WEBHOOK_PREFIX)
+    ids: list[int] = []
     for message in messages:
         body: dict[str, object] = dict(message)
+        # A card with no text above it is sent without "content", not with an empty one.
+        # If Discord refused an empty field, the digest would stop halfway, stay
+        # unmarked as sent, and its first messages would be posted again every hour.
+        if not body.get("content"):
+            body.pop("content", None)
         # The same flag that hides link previews would hide the cards too.
         if "embeds" not in body:
             body["flags"] = NO_LINK_PREVIEWS
         body["allowed_mentions"] = {
             "parse": []
         }  # text from the web must never ping anyone
-        urllib.request.urlopen(
+        # "?wait=true" makes Discord answer with the message it created, id included.
+        with urllib.request.urlopen(
             urllib.request.Request(
-                f"https://discord.com/api/webhooks/{path}",
+                f"https://discord.com/api/webhooks/{path}?wait=true",
                 data=json.dumps(body).encode(),
                 headers={
                     "Content-Type": "application/json",
@@ -39,5 +49,7 @@ def send_to_discord(messages: Sequence[Mapping[str, object]]) -> None:
                 },
             ),
             timeout=config.WEB_TIMEOUT_SECONDS,
-        ).close()
+        ) as response:
+            ids.append(int(json.load(response)["id"]))
         time.sleep(config.DISCORD_PAUSE_SECONDS)
+    return ids

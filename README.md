@@ -57,13 +57,15 @@ This has the local model pick today's five most important stories, one per event
 uv run scripts/build_digest.py
 ```
 
-This lays out today's digest as Discord messages and saves them in `data/digests/`: the overview first, then the top stories as cards, then every other post as one line under its topic, such as 🚀 New models or 🔬 Research. Each post appears in one day's digest only, and running it again on the same day gives the same file.
+This lays out today's digest as Discord messages and saves them in `data/digests/`: the overview first, then the top stories as cards (each in a message of its own), then every other post as one line under its topic, such as 🚀 New models or 🔬 Research. Each post appears in one day's digest only, and running it again on the same day gives the same file.
 
 ```bash
 uv run scripts/send_digest.py
 ```
 
 This sends today's digest to a Discord channel. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once.
+
+**Rate the top stories (built, not yet tried live).** React to a top-story card with 👍 (useful) or 👎 (not useful). Kopi, while it is running, saves the rating in the `ratings` table, one per article, and the latest reaction wins; only your own 👍 and 👎 count, and removing a reaction does nothing. The sending step remembers which Discord message holds which article (the `digest_messages` table), which is how a reaction finds its article. Limits: only the top-story cards are rated, not the list under each topic, and a digest that Kopi resends is not tracked, so rate the one that arrives at 8:00. A reaction made while Kopi is off is lost. The ratings are the labels for the Phase 4 fine-tuning.
 
 ## Automatic daily run
 

@@ -54,15 +54,17 @@ def test_the_first_message_gives_the_date_the_overview_and_the_counts():
     assert "model-a" in first["content"]
 
 
-def test_the_top_stories_are_cards_in_order_with_source_summary_and_topic():
+def test_each_top_story_is_its_own_message_so_one_reaction_rates_one_story():
     first, second = post(1, title="First"), post(2, title="Second")
     posts = [(first, "First summary."), (second, None)]
     topics = {first.url: "models", second.url: "research"}
 
     messages = render(posts, top_urls=[second.url, first.url], topics=topics)
 
-    cards = cards_of(messages[1])
+    assert [len(cards_of(message)) for message in messages[1:3]] == [1, 1]
     assert messages[1]["content"] == "## 🔥 Top stories"
+    assert messages[2]["content"] == ""  # the heading is said once
+    cards = [cards_of(message)[0] for message in messages[1:3]]
     assert [card["title"] for card in cards] == ["Second", "First"]
     assert cards[1] == {
         "author": {"name": "Example"},
@@ -79,7 +81,7 @@ def test_a_card_without_a_summary_shows_the_teaser_and_a_long_post_shows_none():
 
     messages = render([(teaser, None), (long, None)], top_urls=[teaser.url, long.url])
 
-    assert [card["description"] for card in cards_of(messages[1])] == [
+    assert [cards_of(message)[0]["description"] for message in messages[1:3]] == [
         "The teaser.",
         "",
     ]

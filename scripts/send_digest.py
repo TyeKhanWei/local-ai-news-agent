@@ -10,7 +10,12 @@ from contextlib import closing
 from datetime import date
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import digest_was_sent, mark_digest_sent, open_database
+from ai_workspace.core.storage import (
+    digest_was_sent,
+    mark_digest_sent,
+    open_database,
+    save_digest_message,
+)
 from ai_workspace.digest.deliver import send_to_discord
 
 today = date.today().isoformat()
@@ -23,6 +28,11 @@ with closing(open_database(config.DATABASE_PATH)) as database:
         print(f"The digest for {today} was already sent.")
     else:
         messages = json.loads(path.read_text(encoding="utf-8"))
-        send_to_discord(messages)
+        ids = send_to_discord(messages)
         mark_digest_sent(database, today)
+        # Each top story is a message with one card. Remember which message is which
+        # article, so a 👍 or 👎 under it can rate that article.
+        for message, message_id in zip(messages, ids, strict=True):
+            for card in message.get("embeds", []):
+                save_digest_message(database, message_id, card["url"])
         print(f"Digest for {today} sent to Discord. Messages: {len(messages)}")

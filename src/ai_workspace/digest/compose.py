@@ -1,7 +1,8 @@
 """The compose step of the digest: lay out the day's posts as Discord messages.
 
-The first message gives the overview, the second shows the top stories as cards,
-and the rest list the other posts by topic, one line each.
+The first message gives the overview, then each top story is a card in a message
+of its own (so one 👍 or 👎 rates one story), and the rest list the other posts by
+topic, one line each.
 """
 
 import sqlite3
@@ -65,7 +66,7 @@ def render_digest(
     model: str,
     limit: int = MESSAGE_LIMIT,
 ) -> list[Message]:
-    """Lay out the posts: overview first, then the top stories as cards, then the rest by topic."""
+    """Lay out the posts: overview first, then one card per top story, then the rest by topic."""
     messages: list[Message] = [
         {"content": _opening(digest_date, posts, overview, model)}
     ]
@@ -73,8 +74,11 @@ def render_digest(
     by_url = {article.url: (article, summary) for article, summary in posts}
     top = [by_url[url] for url in top_urls if url in by_url]
     if top:
-        cards = [_card(post, topics.get(post[0].url, "other")) for post in top]
-        messages.append({"content": "## 🔥 Top stories", "embeds": cards})
+        for rank, post in enumerate(top):
+            card = _card(post, topics.get(post[0].url, "other"))
+            # The heading is said once, with the first card.
+            heading = "## 🔥 Top stories" if rank == 0 else ""
+            messages.append({"content": heading, "embeds": [card]})
 
     by_topic: dict[str, list[Article]] = {}
     for article, _ in posts:

@@ -44,6 +44,7 @@ def steps(monkeypatch, tmp_path):
 
     def fake_send(messages):
         ran.append(f"send {len(messages)}")
+        return list(range(len(messages)))
 
     def fake_index(database):
         database.execute("SELECT 1")

@@ -11,8 +11,10 @@ from ai_workspace.core.storage import (
     load_brief,
     load_chunks,
     open_database,
+    rate_digest_message,
     save_brief,
     save_chunks,
+    save_digest_message,
     save_new_articles,
     save_summary,
     save_topic,
@@ -215,3 +217,23 @@ def test_chunks_are_loaded_with_their_article_up_to_a_time(database):
         (early, 1, "Two."),
     ]
     assert loaded[1].vector == [0.0, 1.0]
+
+
+def test_a_rating_keeps_only_the_latest_reaction(database):
+    save_new_articles(database, [article("https://example.com/a")])
+    save_digest_message(database, 1234567890123456789, "https://example.com/a")
+
+    assert rate_digest_message(database, 1234567890123456789, useful=True)
+    assert rate_digest_message(database, 1234567890123456789, useful=False)
+
+    rows = database.execute("SELECT url, useful FROM ratings").fetchall()
+    assert rows == [("https://example.com/a", 0)]
+
+
+def test_rating_a_message_that_is_not_a_saved_card_changes_nothing(database):
+    save_new_articles(database, [article("https://example.com/a")])
+    save_digest_message(database, 1, "https://example.com/a")
+
+    assert not rate_digest_message(database, 2, useful=True)
+
+    assert database.execute("SELECT COUNT(*) FROM ratings").fetchone() == (0,)
