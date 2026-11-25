@@ -4,8 +4,9 @@ title-match: today's Kopi, which finds one story by its title words (the baselin
 rag: search by meaning, then answer from the closest chunks with citations.
 Each question goes through the local model, so a run takes several minutes.
 
-Usage: uv run scripts/score_answers.py title-match|rag
-The result is saved in evals/results/.
+Usage: uv run scripts/score_answers.py title-match|rag [model]
+The model is the one in config unless another installed one is named, such as gemma4:12b.
+The result is saved in evals/results/, with the model in the name when one is named.
 """
 
 import json
@@ -14,15 +15,19 @@ from contextlib import closing
 from datetime import UTC, datetime
 
 from ai_workspace.chat import answer as title_match
-from ai_workspace.core import config
+from ai_workspace.core import config, llm
 from ai_workspace.core.exam import load_exam, score_by_kind, take_exam
 from ai_workspace.core.storage.database import open_database
 from ai_workspace.rag import answer as rag
 
 METHODS = {"title-match": title_match, "rag": rag}
-if len(sys.argv) != 2 or sys.argv[1] not in METHODS:
-    sys.exit(f"Usage: uv run scripts/score_answers.py {'|'.join(METHODS)}")
+if len(sys.argv) not in (2, 3) or sys.argv[1] not in METHODS:
+    sys.exit(f"Usage: uv run scripts/score_answers.py {'|'.join(METHODS)} [model]")
 METHOD = sys.argv[1]
+name = METHOD
+if len(sys.argv) == 3:
+    config.MODEL = sys.argv[2]
+    name += "-" + config.MODEL.replace(":", "-")
 
 exam = load_exam(config.EVALS_DIR / "news_questions.toml")
 results, records = [], []
@@ -36,12 +41,13 @@ with closing(open_database(config.DATABASE_PATH)) as database:
             f"  {marked.question.id}",
             flush=True,
         )
+llm.unload()  # a batch is done: free the memory before another model is loaded
 
 scores = score_by_kind(results)
 run_at = datetime.now(UTC)
 folder = config.EVALS_DIR / "results"
 folder.mkdir(exist_ok=True)
-path = folder / f"{run_at:%Y-%m-%d}-{METHOD}.json"
+path = folder / f"{run_at:%Y-%m-%d}-{name}.json"
 summary = {
     "method": METHOD,
     "model": config.MODEL,
