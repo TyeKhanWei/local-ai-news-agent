@@ -45,6 +45,8 @@ SUMMARY_MAX_CHARS = 6000
 TOPIC_MAX_CHARS = 1500
 # How many stories the model picks as the day's most important.
 TOP_STORIES = 5
+# Longest overview in words. The model counts words badly, so the code trims to this.
+OVERVIEW_WORDS = 60
 # How far back Kopi looks for the story a question is about.
 CHAT_DAYS = 7
 # Articles are searched in pieces of this many words; each piece repeats the end of

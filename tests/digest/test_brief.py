@@ -38,6 +38,20 @@ def test_the_reply_becomes_valid_positions_in_the_list(reply, picked):
     assert brief.picks_from_reply(reply, count=6) == picked
 
 
+@pytest.mark.parametrize(
+    ("overview", "trimmed"),
+    [
+        ("One two. Three four five.", "One two. Three four five."),  # fits
+        ("One two. Three four five. Six!", "One two. Three four five."),
+        ("One two three four five six. Seven.", "One two three four five six."),
+        ("Is GPT-6.2 out? Yes. No way.", "Is GPT-6.2 out? Yes."),  # "6.2" is no end
+    ],
+)
+def test_an_overview_keeps_whole_sentences_up_to_the_word_limit(overview, trimmed):
+    # The first sentence stays even when it alone is too long: never cut mid-sentence.
+    assert brief.trim_to_words(overview, limit=5) == trimmed
+
+
 def test_the_brief_is_written_once_and_then_read_back(monkeypatch, database):
     first_post = posted(1, "Small update")
     second_post = posted(2, "Big launch")
@@ -47,13 +61,18 @@ def test_the_brief_is_written_once_and_then_read_back(monkeypatch, database):
 
     def fake_chat(prompt):
         prompts.append(prompt)
-        return "2" if len(prompts) == 1 else "  Today a big model came out.  "
+        return (
+            "2"
+            if len(prompts) == 1
+            else "  Today a big model came out. " + "And more. " * 40
+        )
 
     monkeypatch.setattr(brief, "chat", fake_chat)
 
     overview, top = brief.make_brief(database, TODAY)
 
-    assert overview == "Today a big model came out."
+    assert overview.startswith("Today a big model came out. And more.")
+    assert len(overview.split()) <= brief.config.OVERVIEW_WORDS  # the model ran long
     assert top == [(second_post, "A big model came out.")]
     assert "1. Small update (Example)" in prompts[0]
     assert "2. Big launch (Example)" in prompts[0]

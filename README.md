@@ -51,7 +51,7 @@ This has the local model give each post from the last two days one topic: models
 uv run scripts/brief_digest.py
 ```
 
-This has the local model pick today's five most important stories, one per event, and write a three-sentence overview of the day. Both are saved, so the model does this once a day.
+This has the local model pick today's five most important stories, one per event, and write a three-sentence overview of the day. If the overview runs past 60 words, the code keeps only the whole sentences that fit. Both are saved, so the model does this once a day.
 
 ```bash
 uv run scripts/build_digest.py
