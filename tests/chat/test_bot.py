@@ -1,7 +1,9 @@
 import asyncio
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
+from discord import RawReactionActionEvent
 
 from ai_workspace.chat import bot
 from ai_workspace.core import config
@@ -94,8 +96,9 @@ def test_a_thumb_under_a_saved_card_rates_its_article_and_other_reactions_do_not
     kopi.owner_id = OWNER
 
     def react(emoji, user, message_id):
+        # Only the three fields Kopi reads; a real event needs a live gateway message.
         payload = SimpleNamespace(emoji=emoji, user_id=user, message_id=message_id)
-        asyncio.run(kopi.on_raw_reaction_add(payload))
+        asyncio.run(kopi.on_raw_reaction_add(cast(RawReactionActionEvent, payload)))
 
     react("❤️", OWNER, 7)  # not a thumb
     react("👍", STRANGER, 7)  # not the owner

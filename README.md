@@ -127,7 +127,7 @@ This scores RAG with different numbers of chunks (here 5 and 10), two runs each,
 scripts/check.sh
 ```
 
-This runs the formatter and linter (ruff), the unused-code finder (vulture) and the tests (pytest). Everything must pass before a task counts as done.
+This runs the formatter and linter (ruff), the type checker (pyright, installed with `brew install pyright`), the unused-code finder (vulture) and the tests (pytest). Everything must pass before a task counts as done.
 
 ## Layout
 

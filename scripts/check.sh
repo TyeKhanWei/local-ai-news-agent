@@ -8,6 +8,8 @@ echo "== format"
 uv run ruff format --check .
 echo "== lint"
 uv run ruff check .
+echo "== types"
+pyright  # installed with Homebrew, not in .venv; reads [tool.pyright] in pyproject.toml
 echo "== unused code"
 uv run vulture
 echo "== tests"

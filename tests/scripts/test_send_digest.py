@@ -37,7 +37,7 @@ def write_todays_digest(tmp_path, card_url: str | None = None) -> None:
     folder = tmp_path / "digests"
     folder.mkdir()
     digest = folder / f"{date.today().isoformat()}.json"
-    messages = [{"content": "# AI news"}]
+    messages: list[dict] = [{"content": "# AI news"}]
     if card_url:
         messages.append({"content": "", "embeds": [{"url": card_url}]})
     digest.write_text(json.dumps(messages), encoding="utf-8")

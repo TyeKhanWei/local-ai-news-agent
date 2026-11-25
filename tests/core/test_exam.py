@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import UTC, date, datetime
 
 import pytest
@@ -112,11 +113,13 @@ def test_taking_an_exam_asks_every_question_as_of_its_moment_and_marks_it(loaded
         asked.append((question, database, now))
         return "It made 31 requests over 5 days.\n-# From X: [T](<https://x.com>)"
 
-    marked = list(exam.take_exam(loaded, fake_answer, "the database"))
+    database = sqlite3.connect(":memory:")
+    marked = list(exam.take_exam(loaded, fake_answer, database))
+    database.close()
 
     assert asked == [
-        ("How many requests?", "the database", loaded.moment),
-        ("Bitcoin price?", "the database", loaded.moment),
+        ("How many requests?", database, loaded.moment),
+        ("Bitcoin price?", database, loaded.moment),
     ]
     assert [answer.correct for answer in marked] == [True, False]
     assert [answer.found_source for answer in marked] == [False, None]
