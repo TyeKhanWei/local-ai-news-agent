@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from ai_workspace.chat import answer as title_match
 from ai_workspace.core import config
 from ai_workspace.core.exam import load_exam, score_by_kind, take_exam
-from ai_workspace.core.storage import open_database
+from ai_workspace.core.storage.database import open_database
 from ai_workspace.rag import answer as rag
 
 METHODS = {"title-match": title_match, "rag": rag}

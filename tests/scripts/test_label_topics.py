@@ -2,7 +2,7 @@ import runpy
 from pathlib import Path
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article
+from ai_workspace.core.storage.articles import Article
 from ai_workspace.digest import topics
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "label_topics.py")

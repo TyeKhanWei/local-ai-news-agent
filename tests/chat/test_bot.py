@@ -7,7 +7,8 @@ from discord import RawReactionActionEvent
 
 from ai_workspace.chat import bot
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article, save_digest_message, save_new_articles
+from ai_workspace.core.storage.articles import Article, save_new_articles
+from ai_workspace.core.storage.digests import save_digest_message
 
 OWNER, STRANGER, BOT = 1, 2, 99
 

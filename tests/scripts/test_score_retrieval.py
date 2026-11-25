@@ -3,7 +3,8 @@ import runpy
 from pathlib import Path
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article, Chunk
+from ai_workspace.core.storage.articles import Article
+from ai_workspace.core.storage.chunks import Chunk
 from ai_workspace.rag import retrieve
 from ai_workspace.rag.retrieve import Hit
 

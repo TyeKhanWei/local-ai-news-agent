@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from ai_workspace.core.storage import Article, save_new_articles, save_summary
+from ai_workspace.core.storage.articles import Article, save_new_articles, save_summary
 from ai_workspace.digest import brief
 
 TODAY = "2026-11-19"

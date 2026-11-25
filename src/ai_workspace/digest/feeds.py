@@ -7,7 +7,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from ai_workspace.core import web
-from ai_workspace.core.storage import Article
+from ai_workspace.core.storage.articles import Article
 
 SOURCES_FILE = Path(__file__).with_name("sources.toml")
 ATOM = "{http://www.w3.org/2005/Atom}"

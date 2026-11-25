@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 
 from ai_workspace.core import config
 from ai_workspace.core.exam import includes_source, load_exam, score_by_kind
-from ai_workspace.core.storage import open_database
+from ai_workspace.core.storage.database import open_database
 from ai_workspace.rag.retrieve import search
 
 exam = load_exam(config.EVALS_DIR / "news_questions.toml")

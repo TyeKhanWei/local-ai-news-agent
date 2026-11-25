@@ -17,7 +17,8 @@ import discord
 
 from ai_workspace.chat.resend import asked_day, load_digest, wants_digest
 from ai_workspace.core import config
-from ai_workspace.core.storage import open_database, rate_digest_message
+from ai_workspace.core.storage.database import open_database
+from ai_workspace.core.storage.digests import rate_digest_message
 
 # Answers a question from the news in the database, as of a moment.
 Answer = Callable[[str, sqlite3.Connection, datetime], str]

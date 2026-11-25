@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article, save_new_articles
+from ai_workspace.core.storage.articles import Article, save_new_articles
 from ai_workspace.digest import summarize
 
 LONG_TEXT = "<p>" + "Real news text. " * 40 + "</p>"

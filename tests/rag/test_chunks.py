@@ -3,11 +3,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import (
-    Article,
-    articles_without_chunks,
-    save_new_articles,
-)
+from ai_workspace.core.storage.articles import Article, save_new_articles
+from ai_workspace.core.storage.chunks import articles_without_chunks
 from ai_workspace.rag import chunks
 
 

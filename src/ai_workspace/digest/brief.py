@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import chat
-from ai_workspace.core.storage import (
-    Article,
+from ai_workspace.core.storage.articles import Article
+from ai_workspace.core.storage.digests import (
     claim_posts_for_digest,
     load_brief,
     save_brief,

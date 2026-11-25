@@ -4,7 +4,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from ai_workspace.core import web
-from ai_workspace.core.storage import save_new_articles
+from ai_workspace.core.storage.articles import save_new_articles
 from ai_workspace.digest import feeds
 
 

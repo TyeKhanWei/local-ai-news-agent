@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 
 from ai_workspace.core import config
 from ai_workspace.core.exam import load_exam, take_exam
-from ai_workspace.core.storage import open_database
+from ai_workspace.core.storage.database import open_database
 from ai_workspace.rag import answer
 
 if len(sys.argv) < 3 or not all(arg.isdigit() for arg in sys.argv[1:]):

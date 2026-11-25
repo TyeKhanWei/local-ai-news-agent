@@ -8,7 +8,7 @@ from contextlib import closing
 from datetime import date
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import open_database
+from ai_workspace.core.storage.database import open_database
 from ai_workspace.digest.compose import build_digest
 
 today = date.today().isoformat()

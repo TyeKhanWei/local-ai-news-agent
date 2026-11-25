@@ -7,7 +7,7 @@ from datetime import datetime
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import embed
-from ai_workspace.core.storage import Chunk, load_chunks
+from ai_workspace.core.storage.chunks import Chunk, load_chunks
 from ai_workspace.rag.chunks import as_query
 
 

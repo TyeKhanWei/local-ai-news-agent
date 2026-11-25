@@ -9,7 +9,8 @@ from collections.abc import Iterator
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import embed
-from ai_workspace.core.storage import Article, articles_without_chunks, save_chunks
+from ai_workspace.core.storage.articles import Article
+from ai_workspace.core.storage.chunks import articles_without_chunks, save_chunks
 from ai_workspace.core.text import plain_text
 
 

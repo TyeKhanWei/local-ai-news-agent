@@ -1,4 +1,4 @@
-from ai_workspace.core.storage import Article
+from ai_workspace.core.storage.articles import Article
 from ai_workspace.digest import feeds
 
 RSS = b"""<?xml version="1.0"?>

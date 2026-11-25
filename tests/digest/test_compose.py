@@ -1,13 +1,13 @@
 from datetime import UTC, datetime, timedelta
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import (
+from ai_workspace.core.storage.articles import (
     Article,
-    save_brief,
     save_new_articles,
     save_summary,
     save_topic,
 )
+from ai_workspace.core.storage.digests import save_brief
 from ai_workspace.digest import compose
 
 LONG_TEXT = "<p>" + "Long text. " * 100 + "</p>"

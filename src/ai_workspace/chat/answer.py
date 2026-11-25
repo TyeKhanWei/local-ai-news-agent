@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 from ai_workspace.core import config, web
 from ai_workspace.core.llm import chat
-from ai_workspace.core.storage import Article, articles_between
+from ai_workspace.core.storage.articles import Article, articles_between
 from ai_workspace.core.text import page_text, plain_text
 
 PROMPT = """Answer the question below about one news article in at most three short, plain sentences.

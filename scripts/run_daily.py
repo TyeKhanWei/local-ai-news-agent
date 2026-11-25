@@ -16,7 +16,8 @@ from datetime import datetime
 from pathlib import Path
 
 from ai_workspace.core import config, llm
-from ai_workspace.core.storage import digest_was_sent, open_database
+from ai_workspace.core.storage.database import open_database
+from ai_workspace.core.storage.digests import digest_was_sent
 
 STEPS = (
     "fetch_news.py",

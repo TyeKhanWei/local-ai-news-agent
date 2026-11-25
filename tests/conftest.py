@@ -1,7 +1,8 @@
 from contextlib import closing
 
 import pytest
-from ai_workspace.core.storage import open_database
+
+from ai_workspace.core.storage.database import open_database
 
 
 @pytest.fixture

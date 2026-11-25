@@ -10,8 +10,8 @@ from datetime import UTC, date, datetime, timedelta
 from typing import NotRequired, TypedDict
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import (
-    Article,
+from ai_workspace.core.storage.articles import Article
+from ai_workspace.core.storage.digests import (
     claim_posts_for_digest,
     load_brief,
     topics_for_digest,

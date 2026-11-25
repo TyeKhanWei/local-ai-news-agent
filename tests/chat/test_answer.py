@@ -4,7 +4,7 @@ import pytest
 
 from ai_workspace.chat import answer
 from ai_workspace.core import web
-from ai_workspace.core.storage import Article, save_new_articles
+from ai_workspace.core.storage.articles import Article, save_new_articles
 
 LONG = "<p>" + "Nvidia named a new chief executive. " * 30 + "</p>"
 

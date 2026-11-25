@@ -6,7 +6,7 @@ Usage: uv run scripts/fetch_news.py
 from contextlib import closing
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import open_database
+from ai_workspace.core.storage.database import open_database
 from ai_workspace.digest.fetch import fetch_news
 
 with closing(open_database(config.DATABASE_PATH)) as database:

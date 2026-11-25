@@ -10,10 +10,10 @@ from contextlib import closing
 from datetime import date
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import (
+from ai_workspace.core.storage.database import open_database
+from ai_workspace.core.storage.digests import (
     digest_was_sent,
     mark_digest_sent,
-    open_database,
     save_digest_message,
 )
 from ai_workspace.digest.deliver import send_to_discord

@@ -3,7 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import Article
+from ai_workspace.core.storage.articles import Article
 from ai_workspace.digest import brief
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "brief_digest.py")

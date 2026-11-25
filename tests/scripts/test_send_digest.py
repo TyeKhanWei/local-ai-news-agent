@@ -7,12 +7,9 @@ from pathlib import Path
 import pytest
 
 from ai_workspace.core import config
-from ai_workspace.core.storage import (
-    Article,
-    open_database,
-    rate_digest_message,
-    save_new_articles,
-)
+from ai_workspace.core.storage.articles import Article, save_new_articles
+from ai_workspace.core.storage.database import open_database
+from ai_workspace.core.storage.digests import rate_digest_message
 from ai_workspace.digest import deliver
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "send_digest.py")

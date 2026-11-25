@@ -1,10 +1,9 @@
 import runpy
 from pathlib import Path
 
-from ai_workspace.digest.fetch import SourceResult
-
 from ai_workspace.core import config
 from ai_workspace.digest import fetch
+from ai_workspace.digest.fetch import SourceResult
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "fetch_news.py")
 

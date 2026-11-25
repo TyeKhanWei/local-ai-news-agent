@@ -6,7 +6,11 @@ from datetime import UTC, datetime, timedelta
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import chat
-from ai_workspace.core.storage import Article, articles_without_summary, save_summary
+from ai_workspace.core.storage.articles import (
+    Article,
+    articles_without_summary,
+    save_summary,
+)
 from ai_workspace.core.text import plain_text
 
 PROMPT = """Summarize the news article below in two plain sentences, 50 words at most.

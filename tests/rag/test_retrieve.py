@@ -2,7 +2,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from ai_workspace.core.storage import Article, save_chunks, save_new_articles
+from ai_workspace.core.storage.articles import Article, save_new_articles
+from ai_workspace.core.storage.chunks import save_chunks
 from ai_workspace.rag import retrieve
 from ai_workspace.rag.chunks import as_query
 
