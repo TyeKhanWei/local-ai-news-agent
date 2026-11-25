@@ -113,7 +113,7 @@ uv run scripts/score_answers.py title-match
 uv run scripts/score_answers.py rag
 ```
 
-This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG about 18/24.
+This asks the 24 test questions with one way of answering, marks each reply and saves the score in `evals/results/`. Add a model name, such as `uv run scripts/score_answers.py rag gemma4:12b`, to try another installed model; its name then goes into the result file. `title-match` is today's Kopi, which finds one story by its title words; `rag` searches by meaning and answers from the closest chunks. With `qwen3.5:9b`, title matching scored 14/24 and RAG about 18/24. `gemma4:12b` also scored 18/24 with RAG, twice, missing the same six questions, but took 28–34 s an answer against 22 s, so `qwen3.5:9b` stays.
 
 ```bash
 uv run scripts/sweep_seats.py 2 5 10
