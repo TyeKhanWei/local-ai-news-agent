@@ -8,9 +8,11 @@ from ai_workspace.core.storage.digests import (
     digest_was_sent,
     load_brief,
     mark_digest_sent,
+    posted_count,
     rate_digest_message,
     save_brief,
     save_digest_message,
+    save_posted_message,
     topics_for_digest,
 )
 
@@ -106,3 +108,13 @@ def test_rating_a_message_that_is_not_a_saved_card_changes_nothing(database, art
     assert not rate_digest_message(database, 2, useful=True)
 
     assert database.execute("SELECT COUNT(*) FROM ratings").fetchone() == (0,)
+
+
+def test_posted_messages_are_counted_per_day(database):
+    assert posted_count(database, "2026-11-30") == 0
+
+    save_posted_message(database, "2026-11-30", 0, 500)
+    save_posted_message(database, "2026-11-30", 1, 501)
+
+    assert posted_count(database, "2026-11-30") == 2
+    assert posted_count(database, "2026-12-01") == 0

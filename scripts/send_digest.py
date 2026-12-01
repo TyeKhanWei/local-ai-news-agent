@@ -1,5 +1,8 @@
 """Send today's digest to Discord. A digest is sent only once.
 
+If a send stops halfway (Discord timed out on 30 Nov 2026), the next run posts only the
+messages Discord has not accepted yet.
+
 Usage: uv run scripts/send_digest.py
 The channel is the one behind DISCORD_WEBHOOK_URL in the .env file.
 """
@@ -14,7 +17,9 @@ from ai_workspace.core.storage.database import open_database
 from ai_workspace.core.storage.digests import (
     digest_was_sent,
     mark_digest_sent,
+    posted_count,
     save_digest_message,
+    save_posted_message,
 )
 from ai_workspace.digest.deliver import send_to_discord
 
@@ -28,11 +33,16 @@ with closing(open_database(config.DATABASE_PATH)) as database:
         print(f"The digest for {today} was already sent.")
     else:
         messages = json.loads(path.read_text(encoding="utf-8"))
-        ids = send_to_discord(messages)
-        mark_digest_sent(database, today)
-        # Each top story is a message with one card. Remember which message is which
-        # article, so a 👍 or 👎 under it can rate that article.
-        for message, message_id in zip(messages, ids, strict=True):
+        start = posted_count(database, today)
+        waiting = messages[start:]
+        for position, (message, message_id) in enumerate(
+            zip(waiting, send_to_discord(waiting), strict=True), start
+        ):
+            save_posted_message(database, today, position, message_id)
+            # Each top story is a message with one card. Remember which message is which
+            # article, so a 👍 or 👎 under it can rate that article.
             for card in message.get("embeds", []):
                 save_digest_message(database, message_id, card["url"])
-        print(f"Digest for {today} sent to Discord. Messages: {len(messages)}")
+        mark_digest_sent(database, today)
+        resumed = f", resumed after message {start}" if start else ""
+        print(f"Digest for {today} sent to Discord. Messages: {len(messages)}{resumed}")

@@ -24,7 +24,7 @@ def test_each_message_is_posted_to_the_webhook_and_its_id_returned(monkeypatch):
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
     monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
 
-    ids = deliver.send_to_discord([{"content": "first"}, {"content": "second"}])
+    ids = list(deliver.send_to_discord([{"content": "first"}, {"content": "second"}]))
 
     assert ids == [1001, 1002]  # Discord's ids are text; the caller gets numbers
     assert [body["content"] for _, body, _ in posted] == ["first", "second"]
@@ -45,12 +45,14 @@ def test_messages_cannot_ping_anyone_and_only_cards_show_embeds(monkeypatch):
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
     monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
 
-    deliver.send_to_discord(
-        [
-            {"content": "@everyone look at https://example.com"},
-            {"content": "@here", "embeds": [{"title": "A card"}]},
-            {"content": "x", "allowed_mentions": {"parse": ["everyone"]}},
-        ]
+    list(
+        deliver.send_to_discord(
+            [
+                {"content": "@everyone look at https://example.com"},
+                {"content": "@here", "embeds": [{"title": "A card"}]},
+                {"content": "x", "allowed_mentions": {"parse": ["everyone"]}},
+            ]
+        )
     )
 
     text, cards, sneaky = (body for body, _ in bodies)
@@ -75,11 +77,13 @@ def test_a_card_with_no_text_is_sent_without_an_empty_content_field(monkeypatch)
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
     monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
 
-    deliver.send_to_discord(
-        [
-            {"content": "## 🔥 Top stories", "embeds": [{"title": "First"}]},
-            {"content": "", "embeds": [{"title": "Second"}]},
-        ]
+    list(
+        deliver.send_to_discord(
+            [
+                {"content": "## 🔥 Top stories", "embeds": [{"title": "First"}]},
+                {"content": "", "embeds": [{"title": "Second"}]},
+            ]
+        )
     )
 
     with_heading, without = bodies
@@ -97,4 +101,4 @@ def test_an_address_that_is_not_a_discord_webhook_is_refused(monkeypatch, addres
     monkeypatch.setattr(deliver.urllib.request, "urlopen", no_request_allowed)
 
     with pytest.raises(ValueError, match="DISCORD_WEBHOOK_URL"):
-        deliver.send_to_discord([{"content": "first"}])
+        list(deliver.send_to_discord([{"content": "first"}]))

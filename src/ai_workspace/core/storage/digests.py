@@ -104,6 +104,25 @@ def mark_digest_sent(database: sqlite3.Connection, digest_date: str) -> None:
     database.commit()
 
 
+def posted_count(database: sqlite3.Connection, digest_date: str) -> int:
+    """Return how many messages of one day's digest Discord has accepted so far."""
+    (count,) = database.execute(
+        "SELECT COUNT(*) FROM posted_messages WHERE digest_date = ?", (digest_date,)
+    ).fetchone()
+    return count
+
+
+def save_posted_message(
+    database: sqlite3.Connection, digest_date: str, position: int, message_id: int
+) -> None:
+    """Record that Discord accepted one message of a day's digest, so a retry skips it."""
+    database.execute(
+        "INSERT INTO posted_messages (digest_date, position, message_id) VALUES (?, ?, ?)",
+        (digest_date, position, message_id),
+    )
+    database.commit()
+
+
 def save_digest_message(
     database: sqlite3.Connection, message_id: int, url: str
 ) -> None:

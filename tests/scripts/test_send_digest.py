@@ -23,8 +23,11 @@ def sent(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DIGEST_DIR", tmp_path / "digests")
 
     def send(batch):
-        messages.extend(batch)
-        return [500 + number for number in range(len(batch))]  # Discord's message ids
+        for message in batch:
+            messages.append(message)
+            yield 499 + len(
+                messages
+            )  # Discord's message id, given as each one is posted
 
     monkeypatch.setattr(deliver, "send_to_discord", send)
     return messages
@@ -73,3 +76,30 @@ def test_each_card_message_is_remembered_so_a_reaction_can_rate_its_article(tmp_
         ]
         assert rate_digest_message(database, 501, useful=True)
         assert not rate_digest_message(database, 500, useful=True)
+
+
+def test_a_send_that_stops_halfway_goes_on_from_there_the_next_time(
+    sent, monkeypatch, tmp_path
+):
+    url = "https://example.com/a"
+    with closing(open_database(tmp_path / "news.db")) as database:
+        save_new_articles(database, [Article("Example", url, "A", None, "text")])
+    write_todays_digest(tmp_path, card_url=url)
+    send = deliver.send_to_discord
+
+    def times_out_after_one(batch):
+        yield from send(batch[:1])
+        raise TimeoutError("The read operation timed out")  # as on 30 Nov
+
+    monkeypatch.setattr(deliver, "send_to_discord", times_out_after_one)
+    with pytest.raises(TimeoutError):
+        runpy.run_path(SCRIPT, run_name="__main__")
+    monkeypatch.setattr(deliver, "send_to_discord", send)
+    runpy.run_path(SCRIPT, run_name="__main__")
+    runpy.run_path(SCRIPT, run_name="__main__")
+
+    assert sent == [{"content": "# AI news"}, {"content": "", "embeds": [{"url": url}]}]
+    with closing(open_database(tmp_path / "news.db")) as database:
+        assert database.execute("SELECT * FROM digest_messages").fetchall() == [
+            (501, url)
+        ]

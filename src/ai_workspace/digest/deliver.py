@@ -3,7 +3,7 @@
 import json
 import time
 import urllib.request
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 
 from ai_workspace.core import config
 
@@ -11,10 +11,11 @@ WEBHOOK_PREFIX = "https://discord.com/api/webhooks/"
 NO_LINK_PREVIEWS = 4  # Discord's SUPPRESS_EMBEDS flag: no preview card under each link
 
 
-def send_to_discord(messages: Sequence[Mapping[str, object]]) -> list[int]:
+def send_to_discord(messages: Sequence[Mapping[str, object]]) -> Iterator[int]:
     """Post the messages, in order, to the Discord channel behind the webhook in .env.
 
-    Returns the id Discord gave each message, in the same order.
+    Gives the id Discord gave each message as soon as it is posted, so the caller can
+    record it before the next one: a send that stops halfway then loses nothing.
     """
     webhook = config.DISCORD_WEBHOOK_URL
     if not webhook.startswith(WEBHOOK_PREFIX):
@@ -24,7 +25,6 @@ def send_to_discord(messages: Sequence[Mapping[str, object]]) -> list[int]:
     # Only the part after the fixed Discord address comes from the secret,
     # so the request can go nowhere but Discord.
     path = webhook.removeprefix(WEBHOOK_PREFIX)
-    ids: list[int] = []
     for message in messages:
         body: dict[str, object] = dict(message)
         # A card with no text above it is sent without "content", not with an empty one.
@@ -50,6 +50,6 @@ def send_to_discord(messages: Sequence[Mapping[str, object]]) -> list[int]:
             ),
             timeout=config.WEB_TIMEOUT_SECONDS,
         ) as response:
-            ids.append(int(json.load(response)["id"]))
+            message_id = int(json.load(response)["id"])
+        yield message_id
         time.sleep(config.DISCORD_PAUSE_SECONDS)
-    return ids
