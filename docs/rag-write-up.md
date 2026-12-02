@@ -61,6 +61,8 @@ Retrieval was also scored on its own, before any answer is written: did a right 
 
 **The bottleneck moved.** With 12 chunks, every multi question gets a right source into the prompt, yet multi answers stay at 1/5: the prompt allows four sentences, and the Huang answer now names the resignation but has no room for the petition. The limit is no longer the search but the answer length.
 
+**Update, 1 December 2026: that last conclusion was wrong.** I allowed six sentences instead of four and ran the exam twice: 18/24 both times, multi still 1/5, the same questions wrong, only longer answers (about 75 words against 57). Then I checked where each missing fact sits. "A right source in the prompt" meant the right article, not the right chunk: the chunk that holds the missing fact ranks 12th ("roadshow"), 17th ("petition"), 23rd ("Loblaw") and 38th ("rate limit"). The model never sees those facts, so no answer length can help, and 40 chunks would not fit the 4,096 tokens the model reads at once. The bottleneck is still the search, at the level of chunks within an article.
+
 ## Honest limits
 
 - The checker looks for required words. By hand, about 20 of the 24 answers in the 5-chunk run are right: the chip-tracking and Anthropic IPO answers are correct but do not use the words the exam requires. In the one-chunk-per-article run, two "absent" replies said "do not contain" and "no mention", phrases the checker does not list. The exam stays unchanged so every score compares fairly.
@@ -72,4 +74,4 @@ Retrieval was also scored on its own, before any answer is written: did a right 
 
 Kopi answers in Discord with RAG since 20 November 2026, and the daily run indexes each day's new articles after sending the digest. Every score above is saved in [`evals/results/`](../evals/results/) and every design choice, with its reason, in [`decisions.md`](decisions.md).
 
-Next ideas: longer answers for questions about several stories (and then 12 chunks again), today's date in the prompt, and a memory of past chats for the personal agent in Phase 6.
+Next ideas: a better search for questions about several stories (searching once for each part of the question, or reranking the closest chunks), today's date in the prompt, and a memory of past chats for the personal agent in Phase 6.
