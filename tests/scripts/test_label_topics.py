@@ -1,4 +1,5 @@
 import runpy
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ai_workspace.core import config
@@ -11,7 +12,8 @@ SCRIPT = str(Path(__file__).parents[2] / "scripts" / "label_topics.py")
 def test_the_script_prints_each_label_and_the_count(monkeypatch, tmp_path, capsys):
     article = Article("Example", "https://example.com/a", "A title", None, "text")
 
-    def fake_label_topics(database):
+    def fake_label_topics(database, since):
+        assert since < datetime.now(UTC).isoformat()  # a moment in the past
         database.execute("SELECT 1")  # the script must hand over an open database
         yield article, "research"
 

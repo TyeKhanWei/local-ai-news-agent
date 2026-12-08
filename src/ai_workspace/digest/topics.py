@@ -1,8 +1,7 @@
-"""The label step of the digest: the local model gives each recent post one topic."""
+"""The label step of the digest: the local model gives each post one topic."""
 
 import sqlite3
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import chat
@@ -41,15 +40,15 @@ def topic_from_reply(reply: str) -> str:
     return first if first in TOPICS else OTHER
 
 
-def label_topics(database: sqlite3.Connection) -> Iterator[tuple[Article, str]]:
-    """Give a topic to each recent article that has none yet, short teasers included.
+def label_topics(
+    database: sqlite3.Connection, since: str
+) -> Iterator[tuple[Article, str]]:
+    """Give a topic to each article published since a time that has none from this model yet.
 
-    Each topic is saved as soon as it is picked, so an interrupted run loses nothing.
+    The time is ISO 8601 in UTC. Short teasers are labelled too. Each topic is saved as
+    soon as it is picked, so an interrupted run loses nothing.
     """
-    since = datetime.now(UTC) - timedelta(days=config.RECENT_DAYS)
-    waiting = articles_without_topic(
-        database, since.isoformat(timespec="seconds"), config.MODEL
-    )
+    waiting = articles_without_topic(database, since, config.MODEL)
     for article in waiting:
         text = plain_text(article.content)[: config.TOPIC_MAX_CHARS]
         topic = topic_from_reply(chat(PROMPT.format(title=article.title, text=text)))

@@ -26,7 +26,7 @@ def steps(monkeypatch, tmp_path):
         ran.append("summarize")
         return iter(())
 
-    def fake_label(database):
+    def fake_label(database, _since):
         database.execute("SELECT 1")
         ran.append("label")
         return iter(())
