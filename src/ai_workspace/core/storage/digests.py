@@ -134,21 +134,56 @@ def save_digest_message(
     database.commit()
 
 
-def rate_digest_message(
-    database: sqlite3.Connection, message_id: int, useful: bool
-) -> bool:
-    """Rate the article behind a card message and say whether the message was a saved card.
-
-    One rating is kept per article: a new one replaces the old.
-    """
-    rated = database.execute(
+def save_rating(database: sqlite3.Connection, url: str, useful: bool) -> None:
+    """Rate one article as useful or not. One rating is kept per article: a new one replaces the old."""
+    database.execute(
         """
-        INSERT INTO ratings (url, useful)
-        SELECT url, ? FROM digest_messages WHERE message_id = ?
+        INSERT INTO ratings (url, useful) VALUES (?, ?)
         ON CONFLICT (url) DO UPDATE
             SET useful = excluded.useful, rated_at = datetime('now')
         """,
-        (int(useful), message_id),
-    ).rowcount
+        (url, int(useful)),
+    )
     database.commit()
-    return rated > 0
+
+
+def rate_digest_message(
+    database: sqlite3.Connection, message_id: int, useful: bool
+) -> bool:
+    """Rate the article behind a card message and say whether the message was a saved card."""
+    row = database.execute(
+        "SELECT url FROM digest_messages WHERE message_id = ?", (message_id,)
+    ).fetchone()
+    if row is None:
+        return False
+    save_rating(database, row[0], useful)
+    return True
+
+
+def unrated_cards(
+    database: sqlite3.Connection, model: str
+) -> list[tuple[Article, str | None]]:
+    """Return the articles sent as top-story cards that have no rating yet, newest first.
+
+    Each comes with this model's summary if it has one, to help decide.
+    """
+    rows = database.execute(
+        """
+        SELECT DISTINCT a.source, a.url, a.title, a.published, a.content, s.summary
+        FROM digest_messages m
+        JOIN articles a ON a.url = m.url
+        LEFT JOIN summaries s ON s.url = a.url AND s.model = ?
+        WHERE a.url NOT IN (SELECT url FROM ratings)
+        ORDER BY a.published DESC
+        """,
+        (model,),
+    )
+    return [(Article(*row[:5]), row[5]) for row in rows]
+
+
+def rating_counts(database: sqlite3.Connection) -> tuple[int, int]:
+    """Return how many articles are rated useful and how many not useful."""
+    useful, not_useful = database.execute(
+        "SELECT COALESCE(SUM(useful), 0), COUNT(*) - COALESCE(SUM(useful), 0) FROM ratings"
+    ).fetchone()
+    return useful, not_useful

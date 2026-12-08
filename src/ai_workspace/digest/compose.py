@@ -113,7 +113,7 @@ def _opening(digest_date: str, posts: list[Post], overview: str, model: str) -> 
 def _card(post: Post, topic: str) -> Card:
     article, summary = post
     emoji, heading, colour = TOPICS.get(topic, TOPICS["other"])
-    text = summary or _teaser(article)
+    text = card_text(article, summary)
     if len(text) > CARD_TEXT_LIMIT:
         text = text[: CARD_TEXT_LIMIT - 1] + "…"
     return {
@@ -142,6 +142,11 @@ def _pack(units: list[str], limit: int) -> list[str]:
         else:
             messages.append(unit)
     return messages
+
+
+def card_text(article: Article, summary: str | None) -> str:
+    """Return what a top-story card says: the model's summary, or else the post's own teaser."""
+    return summary or _teaser(article)
 
 
 def _teaser(article: Article) -> str:
