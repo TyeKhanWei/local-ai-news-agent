@@ -127,6 +127,13 @@ uv run scripts/label_with_teacher.py
 
 This has the bigger model, `gemma4:12b` (the teacher), give a topic to every post since 17 Nov 2026, the same way the digest labels topics. A small model will later be fine-tuned to copy these labels. Every post is put in the training set or, for one in five, the test set, decided by its web address so the split never changes. Labels are saved at once, so the run can be stopped and started again. At the end it says how often the digest's model already agrees with the teacher. The first run labelled 622 posts in about 20 minutes (495 for training, 127 for testing), and `qwen3.5:9b` agreed with the teacher on 81% of them; run it while the Mac is plugged in and idle, not around 8:00.
 
+```bash
+uv run scripts/score_student.py
+uv run scripts/score_student.py qwen3.5:9b
+```
+
+This has a model label the same posts and counts how often it agrees with the teacher on the test posts only, saving the result in `evals/results/`. With no model named it scores the small student, `qwen3.5:0.8b` (1.2 GB). Before fine-tuning, the student agreed on 31% of the 127 test posts, below the 49% of always answering business, while `qwen3.5:9b` agreed on 87%.
+
 ## Checks
 
 ```bash

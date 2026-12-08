@@ -33,6 +33,8 @@ EMBED_MODEL = "embeddinggemma-2:270m"
 TEACHER_MODEL = "gemma4:12b"
 TEACHER_SINCE = "2026-11-17T00:00:00+00:00"
 TEST_SHARE = 0.2
+# The small model that learns to label topics like the teacher.
+STUDENT_MODEL = "qwen3.5:0.8b"
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
