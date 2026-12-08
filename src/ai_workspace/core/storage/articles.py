@@ -111,3 +111,9 @@ def save_topic(database: sqlite3.Connection, url: str, model: str, topic: str) -
         (url, model, topic),
     )
     database.commit()
+
+
+def topics_by_model(database: sqlite3.Connection, model: str) -> dict[str, str]:
+    """Return every topic this model gave, by the article's web address."""
+    rows = database.execute("SELECT url, topic FROM topics WHERE model = ?", (model,))
+    return dict(rows.fetchall())

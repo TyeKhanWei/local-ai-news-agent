@@ -28,6 +28,11 @@ OLLAMA_HOST = "localhost:11434"
 MODEL = "qwen3.5:9b"
 # The model that turns text into numbers for searching by meaning (Apache 2.0, 378 MB).
 EMBED_MODEL = "embeddinggemma-2:270m"
+# Phase 4: the bigger model whose topic labels a small model learns to copy, the posts
+# it labels (all since topics were first labelled), and the share kept apart for testing.
+TEACHER_MODEL = "gemma4:12b"
+TEACHER_SINCE = "2026-11-17T00:00:00+00:00"
+TEST_SHARE = 0.2
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 

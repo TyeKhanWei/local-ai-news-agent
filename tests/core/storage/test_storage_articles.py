@@ -5,6 +5,7 @@ from ai_workspace.core.storage.articles import (
     save_new_articles,
     save_summary,
     save_topic,
+    topics_by_model,
 )
 
 
@@ -76,3 +77,12 @@ def test_articles_between_two_times_come_newest_first(database, article):
     )
 
     assert found == [newer, new]
+
+
+def test_each_models_topics_come_back_by_address(database, article):
+    save_new_articles(database, [article("https://example.com/a")])
+    save_topic(database, "https://example.com/a", "teacher", "models")
+    save_topic(database, "https://example.com/a", "student", "tools")
+
+    assert topics_by_model(database, "teacher") == {"https://example.com/a": "models"}
+    assert topics_by_model(database, "nobody") == {}

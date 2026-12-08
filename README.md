@@ -119,6 +119,14 @@ uv run scripts/sweep_seats.py 2 5 10
 
 This scores RAG with different numbers of chunks (here 5 and 10), two runs each, because the model's replies vary a little between runs. Every count from 5 to 15 averaged about 18/24, while more chunks made answers slower; 8 is used, the fewest that find a right source for 17 of the 19 answerable questions. The number is `TOP_CHUNKS` in `src/ai_workspace/core/config.py`.
 
+## Teach a small model (Phase 4, in progress)
+
+```bash
+uv run scripts/label_with_teacher.py
+```
+
+This has the bigger model, `gemma4:12b` (the teacher), give a topic to every post since 17 Nov 2026, the same way the digest labels topics. A small model will later be fine-tuned to copy these labels. Every post is put in the training set or, for one in five, the test set, decided by its web address so the split never changes. Labels are saved at once, so the run can be stopped and started again. At the end it says how often the digest's model already agrees with the teacher. The first run labelled 622 posts in about 20 minutes (495 for training, 127 for testing), and `qwen3.5:9b` agreed with the teacher on 81% of them; run it while the Mac is plugged in and idle, not around 8:00.
+
 ## Checks
 
 ```bash
