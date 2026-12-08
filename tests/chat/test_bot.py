@@ -1,14 +1,6 @@
-import asyncio
-from types import SimpleNamespace
-from typing import cast
-
 import pytest
-from discord import RawReactionActionEvent
 
 from ai_workspace.chat import bot
-from ai_workspace.core import config
-from ai_workspace.core.storage.articles import Article, save_new_articles
-from ai_workspace.core.storage.digests import save_digest_message
 
 OWNER, STRANGER, BOT = 1, 2, 99
 
@@ -70,44 +62,3 @@ def test_a_question_goes_to_the_answer_it_is_given_with_the_time_now(
 
     assert reply == "Colette Kress leads Nvidia [1]."
     assert asked == [("who leads Nvidia?", bot.UTC)]
-
-
-@pytest.mark.parametrize(
-    ("emoji", "user", "rating"),
-    [
-        ("👍", OWNER, True),
-        ("👎", OWNER, False),
-        ("👍🏽", OWNER, True),  # the same emoji with a skin tone
-        ("❤️", OWNER, None),  # any other emoji is not a rating
-        ("👍", STRANGER, None),  # only the owner rates
-        ("👍", BOT, None),
-    ],
-)
-def test_only_the_owners_thumbs_are_ratings(emoji, user, rating):
-    assert bot.rating_from_reaction(emoji, user, OWNER) is rating
-
-
-def test_a_thumb_under_a_saved_card_rates_its_article_and_other_reactions_do_not(
-    monkeypatch, database, tmp_path
-):
-    monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "data" / "news.db")
-    save_new_articles(database, [Article("Example", "https://e.com/a", "A", None, "x")])
-    save_digest_message(database, 7, "https://e.com/a")
-    kopi = bot.NewsBot(answer=lambda *_: "")
-    kopi.owner_id = OWNER
-
-    def react(emoji, user, message_id):
-        # Only the three fields Kopi reads; a real event needs a live gateway message.
-        payload = SimpleNamespace(emoji=emoji, user_id=user, message_id=message_id)
-        asyncio.run(kopi.on_raw_reaction_add(cast(RawReactionActionEvent, payload)))
-
-    react("❤️", OWNER, 7)  # not a thumb
-    react("👍", STRANGER, 7)  # not the owner
-    react("👍", OWNER, 8)  # not a saved card
-    assert database.execute("SELECT COUNT(*) FROM ratings").fetchone() == (0,)
-
-    react("👍", OWNER, 7)
-    react("👎", OWNER, 7)  # the latest reaction wins
-    assert database.execute("SELECT url, useful FROM ratings").fetchall() == [
-        ("https://e.com/a", 0)
-    ]

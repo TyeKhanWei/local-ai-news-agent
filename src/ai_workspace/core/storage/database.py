@@ -61,15 +61,6 @@ CREATE TABLE IF NOT EXISTS posted_messages (
     message_id INTEGER NOT NULL,
     PRIMARY KEY (digest_date, position)
 );
-CREATE TABLE IF NOT EXISTS digest_messages (
-    message_id INTEGER PRIMARY KEY,
-    url TEXT NOT NULL REFERENCES articles (url)
-);
-CREATE TABLE IF NOT EXISTS ratings (
-    url TEXT PRIMARY KEY REFERENCES articles (url),
-    useful INTEGER NOT NULL,
-    rated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
 """
 
 

@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Next is Phase 4: rating digest items and fine-tuning a small model on the ratings.
+Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Next is Phase 4: fine-tuning a small model to label topics as well as a bigger one does.
 
 ## Setup
 
@@ -64,14 +64,6 @@ uv run scripts/send_digest.py
 ```
 
 This sends today's digest to a Discord channel. It needs the channel's webhook address: copy `.env.example` to `.env` and paste the address there. A day's digest is sent only once. Each message is recorded as soon as Discord accepts it, so if a send stops halfway (a timeout, no internet), the next run posts only the rest instead of the whole digest again.
-
-**Rate the top stories.** React to a top-story card with 👍 (useful) or 👎 (not useful). Kopi, while it is running, saves the rating in the `ratings` table, one per article, and the latest reaction wins; only your own 👍 and 👎 count, and removing a reaction does nothing. The sending step remembers which Discord message holds which article (the `digest_messages` table), which is how a reaction finds its article. Limits: only the top-story cards are rated, not the list under each topic, and a digest that Kopi resends is not tracked, so rate the one that arrives at 8:00. A reaction made while Kopi is off is lost. The ratings are the labels for the Phase 4 fine-tuning.
-
-```bash
-uv run scripts/rate_stories.py
-```
-
-A quicker way to rate: this shows each top story that has no rating yet, newest first, with its summary, and asks `y` (useful), `n` (not useful), `s` (skip) or `q` (stop). Each answer is saved at once in the same `ratings` table, so stopping halfway loses nothing, and Kopi does not need to be running.
 
 ## Automatic daily run
 

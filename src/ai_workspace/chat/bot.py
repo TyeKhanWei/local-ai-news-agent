@@ -18,7 +18,6 @@ import discord
 from ai_workspace.chat.resend import asked_day, load_digest, wants_digest
 from ai_workspace.core import config
 from ai_workspace.core.storage.database import open_database
-from ai_workspace.core.storage.digests import rate_digest_message
 
 # Answers a question from the news in the database, as of a moment.
 Answer = Callable[[str, sqlite3.Connection, datetime], str]
@@ -41,16 +40,6 @@ PERMISSIONS = discord.Permissions(
 def should_answer(author_id: int, owner_id: int, mentioned: bool) -> bool:
     """Answer only a message that mentions the bot and comes from its owner."""
     return mentioned and author_id == owner_id
-
-
-def rating_from_reaction(emoji: str, user_id: int, owner_id: int) -> bool | None:
-    """Return True for the owner's 👍, False for their 👎, and None for any other reaction.
-
-    A skin tone is a second character after the emoji, so only the first one is looked at.
-    """
-    if user_id != owner_id:
-        return None
-    return {"👍": True, "👎": False}.get(emoji[:1])
 
 
 def question_from(content: str, bot_id: int) -> str:
@@ -112,20 +101,6 @@ class NewsBot(discord.Client):
                 f" connection delay {self.latency:.2f} s",
                 flush=True,
             )
-
-    async def on_raw_reaction_add(
-        self, payload: discord.RawReactionActionEvent
-    ) -> None:
-        """Rate the story on a card when the owner reacts to it with 👍 or 👎."""
-        useful = rating_from_reaction(
-            str(payload.emoji), payload.user_id, self.owner_id
-        )
-        if useful is None:
-            return
-        with closing(open_database(config.DATABASE_PATH)) as database:
-            rated = rate_digest_message(database, payload.message_id, useful)
-        if rated:  # a reaction under any other message is not a rating
-            print(f"rated a story: {'useful' if useful else 'not useful'}", flush=True)
 
     async def resend_digest(self, message: discord.Message) -> None:
         """Post a saved digest again, in the channel the request came from.

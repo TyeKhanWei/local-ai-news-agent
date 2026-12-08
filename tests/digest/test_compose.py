@@ -54,7 +54,7 @@ def test_the_first_message_gives_the_date_the_overview_and_the_counts():
     assert "model-a" in first["content"]
 
 
-def test_each_top_story_is_its_own_message_so_one_reaction_rates_one_story():
+def test_each_top_story_is_its_own_message():
     first, second = post(1, title="First"), post(2, title="Second")
     posts = [(first, "First summary."), (second, None)]
     topics = {first.url: "models", second.url: "research"}

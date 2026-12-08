@@ -18,7 +18,6 @@ from ai_workspace.core.storage.digests import (
     digest_was_sent,
     mark_digest_sent,
     posted_count,
-    save_digest_message,
     save_posted_message,
 )
 from ai_workspace.digest.deliver import send_to_discord
@@ -35,14 +34,8 @@ with closing(open_database(config.DATABASE_PATH)) as database:
         messages = json.loads(path.read_text(encoding="utf-8"))
         start = posted_count(database, today)
         waiting = messages[start:]
-        for position, (message, message_id) in enumerate(
-            zip(waiting, send_to_discord(waiting), strict=True), start
-        ):
+        for position, message_id in enumerate(send_to_discord(waiting), start):
             save_posted_message(database, today, position, message_id)
-            # Each top story is a message with one card. Remember which message is which
-            # article, so a 👍 or 👎 under it can rate that article.
-            for card in message.get("embeds", []):
-                save_digest_message(database, message_id, card["url"])
         mark_digest_sent(database, today)
         resumed = f", resumed after message {start}" if start else ""
         print(f"Digest for {today} sent to Discord. Messages: {len(messages)}{resumed}")

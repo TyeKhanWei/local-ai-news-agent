@@ -9,14 +9,9 @@ from ai_workspace.core.storage.digests import (
     load_brief,
     mark_digest_sent,
     posted_count,
-    rate_digest_message,
-    rating_counts,
     save_brief,
-    save_digest_message,
     save_posted_message,
-    save_rating,
     topics_for_digest,
-    unrated_cards,
 )
 
 
@@ -93,26 +88,6 @@ def test_the_topics_of_a_days_digest_come_back_by_address(database, article):
     assert topics_for_digest(database, "2026-11-20", "model-a") == {}
 
 
-def test_a_rating_keeps_only_the_latest_reaction(database, article):
-    save_new_articles(database, [article("https://example.com/a")])
-    save_digest_message(database, 1234567890123456789, "https://example.com/a")
-
-    assert rate_digest_message(database, 1234567890123456789, useful=True)
-    assert rate_digest_message(database, 1234567890123456789, useful=False)
-
-    rows = database.execute("SELECT url, useful FROM ratings").fetchall()
-    assert rows == [("https://example.com/a", 0)]
-
-
-def test_rating_a_message_that_is_not_a_saved_card_changes_nothing(database, article):
-    save_new_articles(database, [article("https://example.com/a")])
-    save_digest_message(database, 1, "https://example.com/a")
-
-    assert not rate_digest_message(database, 2, useful=True)
-
-    assert database.execute("SELECT COUNT(*) FROM ratings").fetchone() == (0,)
-
-
 def test_posted_messages_are_counted_per_day(database):
     assert posted_count(database, "2026-11-30") == 0
 
@@ -121,41 +96,3 @@ def test_posted_messages_are_counted_per_day(database):
 
     assert posted_count(database, "2026-11-30") == 2
     assert posted_count(database, "2026-12-01") == 0
-
-
-def test_a_rating_saved_by_address_also_keeps_only_the_latest(database, article):
-    save_new_articles(database, [article("https://example.com/a")])
-
-    save_rating(database, "https://example.com/a", useful=False)
-    save_rating(database, "https://example.com/a", useful=True)
-
-    rows = database.execute("SELECT url, useful FROM ratings").fetchall()
-    assert rows == [("https://example.com/a", 1)]
-
-
-def test_only_cards_without_a_rating_wait_newest_first_with_their_summary(
-    database, article
-):
-    old = article("https://example.com/old", "2026-12-01T08:00:00+00:00")
-    new = article("https://example.com/new", "2026-12-02T08:00:00+00:00")
-    rated = article("https://example.com/rated", "2026-12-03T08:00:00+00:00")
-    not_a_card = article("https://example.com/list", "2026-12-04T08:00:00+00:00")
-    save_new_articles(database, [old, new, rated, not_a_card])
-    for message_id, card in enumerate([old, new, rated, new]):  # new was resent
-        save_digest_message(database, message_id, card.url)
-    save_summary(database, new.url, "a model", "New things happened.")
-    save_rating(database, rated.url, useful=True)
-
-    assert unrated_cards(database, "a model") == [
-        (new, "New things happened."),
-        (old, None),
-    ]
-
-
-def test_ratings_are_counted_as_useful_and_not_useful(database, article):
-    assert rating_counts(database) == (0, 0)
-    save_new_articles(database, [article(f"https://example.com/{n}") for n in "abc"])
-    for url, useful in [("a", True), ("b", True), ("c", False)]:
-        save_rating(database, f"https://example.com/{url}", useful)
-
-    assert rating_counts(database) == (2, 1)

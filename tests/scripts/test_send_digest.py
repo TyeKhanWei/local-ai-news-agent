@@ -7,9 +7,7 @@ from pathlib import Path
 import pytest
 
 from ai_workspace.core import config
-from ai_workspace.core.storage.articles import Article, save_new_articles
 from ai_workspace.core.storage.database import open_database
-from ai_workspace.core.storage.digests import rate_digest_message
 from ai_workspace.digest import deliver
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "send_digest.py")
@@ -61,29 +59,10 @@ def test_without_a_digest_for_today_nothing_is_sent(sent):
     assert sent == []
 
 
-@pytest.mark.usefixtures("sent")
-def test_each_card_message_is_remembered_so_a_reaction_can_rate_its_article(tmp_path):
-    url = "https://example.com/a"
-    with closing(open_database(tmp_path / "news.db")) as database:
-        save_new_articles(database, [Article("Example", url, "A", None, "text")])
-    write_todays_digest(tmp_path, card_url=url)
-
-    runpy.run_path(SCRIPT, run_name="__main__")
-
-    with closing(open_database(tmp_path / "news.db")) as database:
-        assert database.execute("SELECT * FROM digest_messages").fetchall() == [
-            (501, url)  # the card was the second message; the overview is not rateable
-        ]
-        assert rate_digest_message(database, 501, useful=True)
-        assert not rate_digest_message(database, 500, useful=True)
-
-
 def test_a_send_that_stops_halfway_goes_on_from_there_the_next_time(
     sent, monkeypatch, tmp_path
 ):
     url = "https://example.com/a"
-    with closing(open_database(tmp_path / "news.db")) as database:
-        save_new_articles(database, [Article("Example", url, "A", None, "text")])
     write_todays_digest(tmp_path, card_url=url)
     send = deliver.send_to_discord
 
@@ -100,6 +79,6 @@ def test_a_send_that_stops_halfway_goes_on_from_there_the_next_time(
 
     assert sent == [{"content": "# AI news"}, {"content": "", "embeds": [{"url": url}]}]
     with closing(open_database(tmp_path / "news.db")) as database:
-        assert database.execute("SELECT * FROM digest_messages").fetchall() == [
-            (501, url)
-        ]
+        assert database.execute(
+            "SELECT position, message_id FROM posted_messages"
+        ).fetchall() == [(0, 500), (1, 501)]
