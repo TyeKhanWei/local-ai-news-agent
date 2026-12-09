@@ -83,3 +83,14 @@ def test_only_the_start_of_a_long_post_reaches_the_model(monkeypatch, database):
 
     assert "a" * 100 in prompts[0]
     assert "a" * 101 not in prompts[0]
+
+
+def test_the_prompt_holds_the_title_and_the_start_of_the_text(monkeypatch):
+    monkeypatch.setattr(config, "TOPIC_MAX_CHARS", 10)
+    article = posted(1, "<p>0123456789abc</p>")
+
+    prompt = topics.topic_prompt(article)
+
+    assert "Title: A title" in prompt
+    assert "0123456789" in prompt
+    assert "abc" not in prompt

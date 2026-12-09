@@ -40,6 +40,12 @@ def topic_from_reply(reply: str) -> str:
     return first if first in TOPICS else OTHER
 
 
+def topic_prompt(article: Article) -> str:
+    """Return the prompt that asks for an article's topic, with the start of its text."""
+    text = plain_text(article.content)[: config.TOPIC_MAX_CHARS]
+    return PROMPT.format(title=article.title, text=text)
+
+
 def label_topics(
     database: sqlite3.Connection, since: str
 ) -> Iterator[tuple[Article, str]]:
@@ -50,7 +56,6 @@ def label_topics(
     """
     waiting = articles_without_topic(database, since, config.MODEL)
     for article in waiting:
-        text = plain_text(article.content)[: config.TOPIC_MAX_CHARS]
-        topic = topic_from_reply(chat(PROMPT.format(title=article.title, text=text)))
+        topic = topic_from_reply(chat(topic_prompt(article)))
         save_topic(database, article.url, config.MODEL, topic)
         yield article, topic
