@@ -44,6 +44,10 @@ STUDENT_WEIGHTS = "Qwen/Qwen3.5-0.8B"
 LORA_STEPS = 220
 # A batch of 4 ran out of GPU memory on the 16 GB Mac; 2 fits with gradient checkpointing.
 LORA_BATCH_SIZE = 2
+# The fine-tuned student as an Ollama model, stored at the same 8-bit format as Ollama's
+# own qwen3.5:0.8b, so the two compare fairly.
+TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics"
+TUNED_STUDENT_QUANTIZE = "mxfp8"
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
