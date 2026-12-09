@@ -23,6 +23,7 @@ DATA_DIR = PROJECT_DIR / "data"
 DATABASE_PATH = DATA_DIR / "news.db"
 EVALS_DIR = PROJECT_DIR / "evals"
 DIGEST_DIR = DATA_DIR / "digests"
+FINETUNE_DIR = DATA_DIR / "finetune"  # training examples and the trained adapters
 
 OLLAMA_HOST = "localhost:11434"
 MODEL = "qwen3.5:9b"
@@ -33,6 +34,7 @@ EMBED_MODEL = "embeddinggemma-2:270m"
 TEACHER_MODEL = "gemma4:12b"
 TEACHER_SINCE = "2026-11-17T00:00:00+00:00"
 TEST_SHARE = 0.2
+VALID_SHARE = 0.1  # watched during training to catch over-learning
 # The small model that learns to label topics like the teacher.
 STUDENT_MODEL = "qwen3.5:0.8b"
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
