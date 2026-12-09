@@ -141,6 +141,13 @@ uv run scripts/train_student.py
 
 The first script turns each training post into a chat example: the digest's topic prompt as the question and the teacher's topic as the answer. 440 go to `data/finetune/train.jsonl`, and 55 to `valid.jsonl`, which training only checks against. The 127 test posts are left out. The second script fine-tunes the student with LoRA through `mlx-lm` on the Mac's GPU. LoRA trains a small set of extra weights (3.6 million, under 0.5% of the model) instead of all of it. The student's original weights come from Hugging Face (`Qwen/Qwen3.5-0.8B`, 1.75 GB, downloaded once into `~/.cache/huggingface`). The adapters are saved in `data/finetune/adapters`, with a checkpoint every 50 steps. Give a small number of steps, such as `train_student.py 10`, to check that everything works in a few minutes. Train while the Mac is plugged in and no Ollama model is loaded. The first full run (220 steps of 2 examples) took 36 minutes, and the validation loss fell from 4.80 to 0.11.
 
+```bash
+uv run scripts/export_student.py
+uv run scripts/score_student.py qwen3.5-0.8b-topics
+```
+
+The first script adds the trained adapters into a copy of the student's original weights (`data/finetune/qwen3.5-0.8b-topics/`, 1.6 GB) and imports it into Ollama as `qwen3.5-0.8b-topics`, stored at the same 8-bit format as Ollama's own `qwen3.5:0.8b` (1.3 GB). It takes a few seconds. From then on it is an ordinary Ollama model, so the second line scores it like any other. After fine-tuning, the student agreed with the teacher on 105 of the 127 test posts (83%), up from 31%, close to the 87% of `qwen3.5:9b` at a tenth of its size. It labelled 674 posts in under two minutes.
+
 ## Checks
 
 ```bash
