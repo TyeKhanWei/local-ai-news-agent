@@ -37,6 +37,13 @@ TEST_SHARE = 0.2
 VALID_SHARE = 0.1  # watched during training to catch over-learning
 # The small model that learns to label topics like the teacher.
 STUDENT_MODEL = "qwen3.5:0.8b"
+# The same student as Hugging Face weights, which MLX fine-tunes on this Mac.
+STUDENT_WEIGHTS = "Qwen/Qwen3.5-0.8B"
+# LoRA training: 220 steps of 2 examples is one pass over the 440 training examples.
+# In a 20-step test the validation loss fell from 4.80 to 0.40, so one pass is a fair start.
+LORA_STEPS = 220
+# A batch of 4 ran out of GPU memory on the 16 GB Mac; 2 fits with gradient checkpointing.
+LORA_BATCH_SIZE = 2
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
