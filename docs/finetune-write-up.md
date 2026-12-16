@@ -1,6 +1,6 @@
 # Teaching a small model topic labels (Phase 4)
 
-*Written 16 Dec 2026.*
+*Written 16 Dec 2026, finished 17 Dec.*
 
 ## The question
 
@@ -23,7 +23,8 @@ All numbers are agreement with the teacher.
 | `qwen3.5:0.8b`, before | 31% | — | — |
 | Run 1: 1 pass, learning rate 1e-5, 36 min | **83%** | **74%** (174) | 80% (354) |
 | Run 2: 3 passes, learning rate 1e-4, 53 min | 47% | 44% (102) | 39% (173) |
-| `qwen3.5:9b` (today's labeller) | 87% | 85% (199) | 80% (350) |
+| **Run 3: 3 passes, learning rate 3e-5, 47 min** | **88%** (112) | **85%** (198) | 100% (440) |
+| `qwen3.5:9b` (the labeller until 17 Dec) | 87% (111) | 85% (199) | 80% (350) |
 
 The 234 unseen posts are the validation and test posts plus the 52 posts of the 9 Dec digest, which came in after the training data was made.
 
@@ -32,11 +33,21 @@ The 234 unseen posts are the validation and test posts plus the 52 posts of the 
 - **One good-looking number can flatter.** Run 1's 83% was on a test set that is half business posts, the student's favourite answer. On all 234 unseen posts it was 74%, eleven points behind the 9b. Score on more than one set before believing a number.
 - **Under-learning shows on the training data itself.** Run 1 matched only 80% of the posts it was trained on, so it had not finished learning, and a second run went for three passes at a learning rate ten times higher.
 - **Too high a learning rate breaks a small model.** Run 2 answered "business" for every post, in MLX and in Ollama alike. Its validation loss (about 0.25) did not warn of this, because the loss is averaged over easy tokens too. Only the real score did.
-- **The fix is the next run, not a guess.** A third run, at 3e-5 between the two, is set up in `config.py` (`TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics3"`). It was started on 16 Dec and stopped at its first step, so it has no score yet.
+- **The fix was in between.** Run 3 went back to three passes at 3e-5, between the rate that learned too little and the one that broke. It matched the 9b on unseen posts, one post behind (198 against 199 of 234).
+- **Perfect on its training posts is a warning, not a win.** Run 3 matches all 440 of the posts it trained on, so part of what it learned may be those exact posts. That is why the unseen-post score decides, and why it should be scored again on new posts in a few weeks.
 
 ## The decision
 
-The digest can take its topic labels from any model with one setting, `TOPIC_MODEL`. It stays `qwen3.5:9b` for now: the best student is 74% against 85%, and a digest with wrong topics is worse than one that takes a few more seconds. The student takes over only if a run comes within a few points of the 9b on the 234 unseen posts.
+The digest takes its topic labels from any model with one setting, `TOPIC_MODEL`. The bar, set before the third run, was that the student takes over only if it comes within a few points of the 9b on the 234 unseen posts. Run 3 came within one post, so since 17 Dec `TOPIC_MODEL` is `qwen3.5-0.8b-topics3`.
+
+What it saves, measured on the same 40 posts:
+
+| | Time per label | Memory loaded |
+|---|---|---|
+| `qwen3.5:9b` | 0.86 s | 12.5 GB |
+| `qwen3.5-0.8b-topics3` | 0.04 s | 3.4 GB |
+
+On its first real morning it labelled 28 new posts in 4 seconds, script start to finish. For one digest that saves under a minute, because the 9b still loads afterwards to write the summaries. The bigger lesson is the method: a 0.8B model, taught by a 12B one for under an hour on a laptop, does one narrow job as well as a 9B model.
 
 ## How to repeat it
 
@@ -46,4 +57,4 @@ uv run scripts/export_student.py
 uv run scripts/score_student.py qwen3.5-0.8b-topics3
 ```
 
-Training takes about 53 minutes for three passes, so run it with the Mac plugged in. Scores are saved in `evals/results/`.
+Training takes 47–53 minutes for three passes, so run it with the Mac plugged in. Scores are saved in `evals/results/`.

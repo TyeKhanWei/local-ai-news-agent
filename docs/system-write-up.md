@@ -1,6 +1,6 @@
 # How the whole AI workspace fits together
 
-*Written 16 Dec 2026, at the end of Phase 6.*
+*Written 16 Dec 2026, at the end of Phase 6; updated 17 Dec when the student took over topic labels.*
 
 This workspace is six small tools on one 16 GB MacBook Air with no fan. Every model runs locally through Ollama, and nothing is paid for. Each tool has a write-up or a README section; this page shows how they connect, and what they taught.
 
@@ -34,7 +34,7 @@ Imports point one way: scripts → features → `core/`. When two features must 
 | 1 | News digest | Fetches 16 feeds, labels topics, summarizes, writes an overview and top five, posts to Discord at 8:00 | sent every day since mid-November |
 | 1.5 | Kopi | A Discord bot: answers questions about the news, resends a day's digest | — |
 | 3 | RAG | Searches every saved article by meaning and answers with sources | 18/24 on a fixed test, against 14/24 for title matching |
-| 4 | Fine-tuned student | A 0.8B model taught topic labels by `gemma4:12b` | see below |
+| 4 | Fine-tuned student | A 0.8B model taught topic labels by `gemma4:12b`; labels the digest's topics since 17 Dec | 198/234 unseen posts, against 199 for the 9b, 20 times faster |
 | 5 | Stock helper | Prices and figures in code, headline summaries by the model, headline mood by a small sentiment model | sentiment 61% vs 39% for always saying negative |
 | 6 | Agent | Answers a question by choosing among four tools, and remembers past chats | right tools in 3 of 3 real questions, 18–38 s each |
 
@@ -48,7 +48,7 @@ Imports point one way: scripts → features → `core/`. When two features must 
 
 ## Everything was measured
 
-Each phase started with a test before any change: 24 news questions for RAG, 127 held-out posts for the student, 109 held-out headlines for the sentiment model. Every score is in `evals/results/` with its model and settings, so a claim of "better" points to a file. The scores also corrected two of my own claims: the student's first 83% was on a business-heavy test set (74% on all 234 unseen posts), and the second training run looked fine by its loss but had collapsed to answering "business" for everything.
+Each phase started with a test before any change: 24 news questions for RAG, 127 held-out posts for the student, 109 held-out headlines for the sentiment model. Every score is in `evals/results/` with its model and settings, so a claim of "better" points to a file. The scores also corrected two of my own claims: the student's first 83% was on a business-heavy test set (74% on all 234 unseen posts), and the second training run looked fine by its loss but had collapsed to answering "business" for everything. The third run, at a learning rate in between, matched the 9b, and only then did the digest switch to it.
 
 ## What this Mac can and cannot do
 
@@ -61,7 +61,7 @@ Each phase started with a test before any change: 24 news questions for RAG, 127
 - The news and stock data come from free sources. Yahoo's chart data is unofficial and may change; Google News feeds are for personal use only.
 - The agent's answers are as good as its tools: it trusts the stock report and the RAG answer, and it has no way to check the news itself.
 - The stock report is research, not advice, and says so.
-- The fine-tuned student does not yet match `qwen3.5:9b`, so the digest still labels topics with the 9b.
+- The fine-tuned student matches every one of its training posts, so it may partly have memorized them. Its score on posts that arrive after 17 Dec is the real test.
 
 ## What to read next
 

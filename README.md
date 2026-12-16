@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Two tools run every day, and three more run on demand. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them. The student is not yet as good as the 9b, so the digest still labels topics with the 9b; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
+Two tools run every day, and three more run on demand. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them. Since 17 Dec the digest labels topics with that student, which matches the 9b (198 against 199 of 234 unseen posts) at a twentieth of the time; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
 
 ## Setup
 
@@ -143,10 +143,12 @@ The first script turns each training post into a chat example: the digest's topi
 
 ```bash
 uv run scripts/export_student.py
-uv run scripts/score_student.py qwen3.5-0.8b-topics
+uv run scripts/score_student.py qwen3.5-0.8b-topics3
 ```
 
-The first script adds the trained adapters into a copy of the student's original weights (`data/finetune/qwen3.5-0.8b-topics/`, 1.6 GB) and imports it into Ollama as `qwen3.5-0.8b-topics`, stored at the same 8-bit format as Ollama's own `qwen3.5:0.8b` (1.3 GB). It takes a few seconds. From then on it is an ordinary Ollama model, so the second line scores it like any other. After fine-tuning, the student agreed with the teacher on 105 of the 127 test posts (83%), up from 31%, close to the 87% of `qwen3.5:9b` at a tenth of its size. It labelled 674 posts in under two minutes.
+The first script adds the trained adapters into a copy of the student's original weights (`data/finetune/<name>/`, 1.6 GB) and imports it into Ollama under the name in `TUNED_STUDENT_MODEL`, stored at the same 8-bit format as Ollama's own `qwen3.5:0.8b` (1.3 GB). It takes a few seconds. From then on it is an ordinary Ollama model, so the second line scores it like any other. After fine-tuning, the student agreed with the teacher on 105 of the 127 test posts (83%), up from 31%, close to the 87% of `qwen3.5:9b` at a tenth of its size. It labelled 674 posts in under two minutes.
+
+That 83% flattered it: the test set is half business posts, its favourite answer, and on all 234 posts it never trained on it scored 74% against 85% for `qwen3.5:9b`. A second run, three passes at learning rate 1e-4, collapsed to answering business for everything (44%). The third, three passes at 3e-5 (47 minutes), agrees on 198 of 234 against the 9b's 199, and labels a post in 0.04 s with 3.4 GB loaded against 0.86 s and 12.5 GB. So the digest now takes its topics from it: `TOPIC_MODEL` in `config.py` is `qwen3.5-0.8b-topics3`. The whole story is in [docs/finetune-write-up.md](docs/finetune-write-up.md).
 
 ## Stock research helper (Phase 5)
 
