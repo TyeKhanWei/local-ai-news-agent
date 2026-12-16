@@ -3,9 +3,9 @@
 import sqlite3
 from dataclasses import dataclass
 
-from ai_workspace.core import web
+from ai_workspace.core import feeds, web
 from ai_workspace.core.storage.articles import save_new_articles
-from ai_workspace.digest import feeds
+from ai_workspace.digest import sources
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ def fetch_news(database: sqlite3.Connection) -> list[SourceResult]:
     A source that fails is reported in its result, and the others still run.
     """
     results = []
-    for source in feeds.load_sources():
+    for source in sources.load_sources():
         try:
             articles = feeds.parse_feed(web.download(source["url"]), source["name"])
         except feeds.FEED_ERRORS as error:

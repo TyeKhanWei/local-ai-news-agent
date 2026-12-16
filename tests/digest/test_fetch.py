@@ -1,5 +1,5 @@
 from ai_workspace.core import web
-from ai_workspace.digest import feeds
+from ai_workspace.digest import sources
 from ai_workspace.digest.fetch import SourceResult, fetch_news
 
 FEED = b"""<rss version="2.0"><channel>
@@ -9,7 +9,7 @@ FEED = b"""<rss version="2.0"><channel>
 
 def use_two_sources(monkeypatch):
     """Replace the real source list and the network: one source is down, one is up."""
-    sources = [
+    listed = [
         {"name": "Down", "url": "https://down.example/feed"},
         {"name": "Up", "url": "https://up.example/feed"},
     ]
@@ -19,7 +19,7 @@ def use_two_sources(monkeypatch):
             raise TimeoutError("timed out")
         return FEED
 
-    monkeypatch.setattr(feeds, "load_sources", lambda: sources)
+    monkeypatch.setattr(sources, "load_sources", lambda: listed)
     monkeypatch.setattr(web, "download", fake_download)
 
 

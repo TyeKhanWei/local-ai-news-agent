@@ -1,26 +1,17 @@
-"""News feeds: which ones to read, how to download one, and how to read the posts in it."""
+"""News feeds: how to read the posts in an RSS or Atom feed."""
 
-import tomllib
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from pathlib import Path
 
 from ai_workspace.core import web
 from ai_workspace.core.storage.articles import Article
 
-SOURCES_FILE = Path(__file__).with_name("sources.toml")
 ATOM = "{http://www.w3.org/2005/Atom}"
 RSS_FULL_TEXT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
 # Everything that can go wrong while reading one feed: the network, the server, the XML.
 FEED_ERRORS = (*web.WEB_ERRORS, ET.ParseError)
-
-
-def load_sources() -> list[dict[str, str]]:
-    """Return the news sources listed in sources.toml, each with a name and a url."""
-    with SOURCES_FILE.open("rb") as file:
-        return tomllib.load(file)["source"]
 
 
 def parse_feed(data: bytes, source: str) -> list[Article]:

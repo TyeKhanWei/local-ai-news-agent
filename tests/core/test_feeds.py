@@ -1,5 +1,5 @@
+from ai_workspace.core import feeds
 from ai_workspace.core.storage.articles import Article
-from ai_workspace.digest import feeds
 
 RSS = b"""<?xml version="1.0"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -76,18 +76,3 @@ def test_an_atom_entry_becomes_an_article():
             content="<p>The longer text of the entry.</p>",
         )
     ]
-
-
-def test_every_source_has_a_name_and_an_https_address():
-    sources = feeds.load_sources()
-
-    assert sources
-    for source in sources:
-        assert set(source) == {"name", "url"}
-        assert source["url"].startswith("https://")
-
-
-def test_source_names_are_unique():
-    names = [source["name"] for source in feeds.load_sources()]
-
-    assert len(names) == len(set(names))
