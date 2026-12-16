@@ -92,3 +92,24 @@ DISCORD_BOT_TOKEN = read_env_file(PROJECT_DIR / ".env").get("DISCORD_BOT_TOKEN",
 DISCORD_PAUSE_SECONDS = 1
 # The automatic run sends the day's digest on its first start at or after this hour.
 DIGEST_EARLIEST_HOUR = 8
+
+# Phase 5: the stock research helper. The watchlist is AI-related companies, by ticker
+# and by the name the news uses. Change it here; nothing else needs to know.
+WATCHLIST = {
+    "NVDA": "Nvidia",
+    "MSFT": "Microsoft",
+    "GOOGL": "Alphabet",
+    "AMD": "AMD",
+    "TSM": "TSMC",
+}
+# Daily closing prices come from Yahoo Finance's chart data: free and without a key, but
+# unofficial, so it is read once a day per stock and may change without notice.
+PRICE_URL = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1y&interval=1d"
+)
+# Headlines come from a Google News search feed, which allows personal feed-reader use.
+STOCK_NEWS_URL = "https://news.google.com/rss/search?q=%22{name}%22+stock+when:7d&hl=en-US&gl=US&ceid=US:en"
+STOCK_NEWS_DAYS = 7
+# How many of a stock's newest headlines the model reads for its summary.
+STOCK_HEADLINES = 12
+REPORTS_DIR = DATA_DIR / "reports"

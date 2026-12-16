@@ -61,6 +61,26 @@ CREATE TABLE IF NOT EXISTS posted_messages (
     message_id INTEGER NOT NULL,
     PRIMARY KEY (digest_date, position)
 );
+CREATE TABLE IF NOT EXISTS prices (
+    symbol TEXT NOT NULL,
+    day TEXT NOT NULL,
+    close REAL NOT NULL,
+    PRIMARY KEY (symbol, day)
+);
+CREATE TABLE IF NOT EXISTS stock_news (
+    url TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    title TEXT NOT NULL,
+    published TEXT,
+    PRIMARY KEY (url, symbol)
+);
+CREATE TABLE IF NOT EXISTS stock_summaries (
+    report_date TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    model TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    PRIMARY KEY (report_date, symbol, model)
+);
 """
 
 
