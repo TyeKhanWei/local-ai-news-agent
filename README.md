@@ -148,7 +148,7 @@ uv run scripts/score_student.py qwen3.5-0.8b-topics
 
 The first script adds the trained adapters into a copy of the student's original weights (`data/finetune/qwen3.5-0.8b-topics/`, 1.6 GB) and imports it into Ollama as `qwen3.5-0.8b-topics`, stored at the same 8-bit format as Ollama's own `qwen3.5:0.8b` (1.3 GB). It takes a few seconds. From then on it is an ordinary Ollama model, so the second line scores it like any other. After fine-tuning, the student agreed with the teacher on 105 of the 127 test posts (83%), up from 31%, close to the 87% of `qwen3.5:9b` at a tenth of its size. It labelled 674 posts in under two minutes.
 
-## Stock research helper (Phase 5, in progress)
+## Stock research helper (Phase 5)
 
 ```bash
 uv run scripts/fetch_prices.py
@@ -164,6 +164,18 @@ uv run scripts/train_sentiment.py
 
 This trains a small sentiment model for the headlines (the optional machine-learning task of Phase 5). The teacher, `gemma4:12b`, says whether each headline is good, bad or neither for the company's shareholders, and each headline's title is embedded with `embeddinggemma-2:270m`. The model is plain Python: one average vector per sentiment, and a headline gets the sentiment whose average is closest in meaning. It learns from the training part of the headlines (split by web address, as in Phase 4) and is scored on the test part against always giving the commonest answer; the result goes to `evals/results/`. The report then ends each company's news with its headline mood: how many of the week's headlines the model calls positive, negative and neutral, counted by code.
 
+The first real run, on 16 Dec 2026, saved 520 headlines; the teacher labelled them in about 10 minutes (187 negative, 168 neutral, 165 positive). Trained on 411, the sentiment model agreed with the teacher on 67 of the 109 test headlines (61%), against 39% for always saying negative. The whole report then took 36 seconds.
+
+## Personal agent (Phase 6)
+
+```bash
+uv run scripts/agent.py "How did Nvidia's stock do this week, and what does the news say about why?"
+```
+
+The agent answers a question by using the workspace's own tools, in a loop of plain Python (`src/ai_workspace/agent/loop.py`): the model (`qwen3.5:9b`) may ask for a tool, the code runs it and hands back the result, and this repeats until the model answers, five rounds at most. It has four tools: today's digest, a search of all saved news by meaning (the RAG answer behind Kopi), the newest stock report, and saving a note. It can write only in `data/agent/notes`, and it has no shell, no file reading, no email and no passwords. A tool request is model output, so only a listed tool runs, with exactly its own text arguments.
+
+Every chat is remembered: the question and answer are embedded together and saved, and the three past chats closest in meaning to a new question are put in its prompt, so it can answer "what did I ask you earlier?". In the first real run, on 16 Dec 2026, it answered a stock question with the stock report in 20 seconds, read the digest and saved a note in 38 seconds, and answered a question about the earlier chats from memory alone in 19 seconds.
+
 ## Checks
 
 ```bash
@@ -176,10 +188,10 @@ This runs the formatter and linter (ruff), the type checker (pyright, installed 
 
 | Path | Contents |
 |---|---|
-| `src/ai_workspace/` | The Python package. Shared code lives in `core/`; each tool will get its own subpackage. |
+| `src/ai_workspace/` | The Python package. Shared code lives in `core/`; each tool has its own subpackage: `digest/`, `chat/`, `rag/`, `finetune/`, `stocks/` and `agent/`. |
 | `tests/` | Tests, mirroring `src/` |
 | `scripts/` | Small commands run by hand |
-| `data/` | The local database of saved articles. Created on first run and kept out of Git. |
+| `data/` | The local database, saved digests, stock reports, fine-tuning files and the agent's notes. Created on first run and kept out of Git. |
 | `docs/decisions.md` | Dated design decisions |
 | `.claude/` | Settings, hooks and skills for working on this project with Claude Code |
 
