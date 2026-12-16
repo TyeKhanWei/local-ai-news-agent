@@ -9,11 +9,11 @@ started again; posts the teacher already labelled are skipped.
 from contextlib import closing
 
 from ai_workspace.core import config, llm
+from ai_workspace.core.split import is_test_post
 from ai_workspace.core.storage.articles import topics_by_model
 from ai_workspace.core.storage.database import open_database
 from ai_workspace.digest.topics import label_topics
 from ai_workspace.finetune.agreement import agreement
-from ai_workspace.finetune.split import is_test_post
 
 digest_model = config.TOPIC_MODEL
 config.TOPIC_MODEL = config.TEACHER_MODEL

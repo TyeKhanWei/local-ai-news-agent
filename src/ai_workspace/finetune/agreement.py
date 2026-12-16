@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from ai_workspace.finetune.split import is_test_post
+from ai_workspace.core.split import is_test_post
 
 
 def agreement(labels: dict[str, str], other: dict[str, str]) -> tuple[int, int]:

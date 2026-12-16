@@ -1,5 +1,5 @@
 from ai_workspace.core import config
-from ai_workspace.finetune.split import is_test_post, part_of
+from ai_workspace.core.split import is_test_post, part_of
 
 
 def test_a_post_always_lands_on_the_same_side():

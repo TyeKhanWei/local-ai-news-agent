@@ -3,10 +3,9 @@ import runpy
 from contextlib import closing
 from pathlib import Path
 
-from ai_workspace.core import config
+from ai_workspace.core import config, split
 from ai_workspace.core.storage.articles import Article, save_new_articles, save_topic
 from ai_workspace.core.storage.database import open_database
-from ai_workspace.finetune import split
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "make_dataset.py")
 

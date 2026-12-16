@@ -10,11 +10,11 @@ from contextlib import closing
 from datetime import UTC, datetime
 
 from ai_workspace.core import config
+from ai_workspace.core.split import part_of
 from ai_workspace.core.storage.articles import articles_between, topics_by_model
 from ai_workspace.core.storage.database import open_database
 from ai_workspace.digest.topics import topic_prompt
 from ai_workspace.finetune.dataset import chat_example, write_examples
-from ai_workspace.finetune.split import part_of
 
 with closing(open_database(config.DATABASE_PATH)) as database:
     teacher = topics_by_model(database, config.TEACHER_MODEL)
