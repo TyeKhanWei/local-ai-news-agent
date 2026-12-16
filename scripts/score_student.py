@@ -24,18 +24,19 @@ from ai_workspace.finetune.agreement import (
 
 if len(sys.argv) > 2:
     sys.exit("Usage: uv run scripts/score_student.py [model]")
-config.MODEL = sys.argv[1] if len(sys.argv) == 2 else config.STUDENT_MODEL
+model = sys.argv[1] if len(sys.argv) == 2 else config.STUDENT_MODEL
+config.TOPIC_MODEL = model  # label_topics labels with the topic model
 
 with closing(open_database(config.DATABASE_PATH)) as database:
     labelled = sum(1 for _ in label_topics(database, config.TEACHER_SINCE))
-    llm.unload()  # a batch is done: free the memory before another model is loaded
+    llm.unload(model)  # a batch is done: free the memory before another model is loaded
     teacher = only_test_posts(topics_by_model(database, config.TEACHER_MODEL))
-    student = topics_by_model(database, config.MODEL)
+    student = topics_by_model(database, model)
 
 same, total = agreement(teacher, student)
 lazy_topic, lazy_right, lazy_total = always_commonest(teacher)
 by_topic = agreement_by_topic(teacher, student)
-print(f"New labels from {config.MODEL}: {labelled}")
+print(f"New labels from {model}: {labelled}")
 print(f"Agrees with the teacher on {same} of {total} test posts ({same / total:.0%}).")
 print(
     f"Always saying {lazy_topic} would get {lazy_right} of {lazy_total} ({lazy_right / lazy_total:.0%})."
@@ -46,9 +47,9 @@ for topic, (right, count) in sorted(by_topic.items(), key=lambda item: -item[1][
 run_at = datetime.now(UTC)
 folder = config.EVALS_DIR / "results"
 folder.mkdir(exist_ok=True)
-path = folder / f"{run_at:%Y-%m-%d}-topics-{config.MODEL.replace(':', '-')}.json"
+path = folder / f"{run_at:%Y-%m-%d}-topics-{model.replace(':', '-')}.json"
 result = {
-    "model": config.MODEL,
+    "model": model,
     "teacher": config.TEACHER_MODEL,
     "run_at": run_at.isoformat(timespec="seconds"),
     "agrees": f"{same}/{total}",

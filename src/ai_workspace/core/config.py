@@ -48,6 +48,9 @@ LORA_BATCH_SIZE = 2
 # own qwen3.5:0.8b, so the two compare fairly.
 TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics"
 TUNED_STUDENT_QUANTIZE = "mxfp8"
+# The model that gives each post its topic in the digest. The fine-tuned student agreed with
+# the teacher on 74% of posts it never trained on (qwen3.5:9b: 85%), so the 9b stays for now.
+TOPIC_MODEL = MODEL
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 

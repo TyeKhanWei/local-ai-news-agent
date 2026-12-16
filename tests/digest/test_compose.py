@@ -140,7 +140,7 @@ def test_the_digest_uses_the_saved_brief_and_topics_without_the_model(database):
     save_summary(database, article.url, config.MODEL, "The summary.")
 
     first = compose.build_digest(database, "2026-11-19")
-    save_topic(database, article.url, config.MODEL, "tools")
+    save_topic(database, article.url, config.TOPIC_MODEL, "tools")
     save_brief(database, "2026-11-19", config.MODEL, "The overview.", [article.url])
     today = compose.build_digest(database, "2026-11-19")
     tomorrow = compose.build_digest(database, "2026-11-20")
@@ -148,5 +148,6 @@ def test_the_digest_uses_the_saved_brief_and_topics_without_the_model(database):
     assert "The overview." not in first[0]["content"]
     assert "The overview." in today[0]["content"]
     assert cards_of(today[1])[0]["description"] == "The summary."
+    assert cards_of(today[1])[0]["color"] == compose.TOPICS["tools"][2]
     assert today == compose.build_digest(database, "2026-11-19")
     assert "0 posts" in tomorrow[0]["content"]

@@ -53,7 +53,7 @@ def build_digest(database: sqlite3.Connection, digest_date: str) -> list[Message
         database, digest_date, since.isoformat(timespec="seconds"), config.MODEL
     )
     overview, top_urls = load_brief(database, digest_date, config.MODEL) or ("", [])
-    topics = topics_for_digest(database, digest_date, config.MODEL)
+    topics = topics_for_digest(database, digest_date, config.TOPIC_MODEL)
     return render_digest(digest_date, posts, overview, top_urls, topics, config.MODEL)
 
 

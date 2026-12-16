@@ -26,17 +26,19 @@ def test_the_teacher_labels_posts_and_its_agreement_is_reported(
     with closing(open_database(tmp_path / "news.db")) as database:
         save_new_articles(database, posts)
         for post in posts:
-            save_topic(database, post.url, config.MODEL, "tools")
+            save_topic(database, post.url, config.TOPIC_MODEL, "tools")
     used, unloaded = [], []
 
-    def fake_chat(_prompt):
-        used.append(config.MODEL)
+    def fake_chat(_prompt, model):
+        used.append(model)
         return "tools" if len(used) < 3 else "research"  # the last one disagrees
 
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
-    monkeypatch.setattr(config, "MODEL", config.MODEL)  # the script changes it
+    monkeypatch.setattr(
+        config, "TOPIC_MODEL", config.TOPIC_MODEL
+    )  # the script changes it
     monkeypatch.setattr(topics, "chat", fake_chat)
-    monkeypatch.setattr(llm, "unload", lambda: unloaded.append(config.MODEL))
+    monkeypatch.setattr(llm, "unload", unloaded.append)
 
     runpy.run_path(SCRIPT, run_name="__main__")
 

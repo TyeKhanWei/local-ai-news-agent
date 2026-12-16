@@ -60,7 +60,9 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(compose, "build_digest", fake_build)
     monkeypatch.setattr(deliver, "send_to_discord", fake_send)
     monkeypatch.setattr(chunks, "index_articles", fake_index)
-    monkeypatch.setattr(llm, "unload", lambda: ran.append("unload"))
+    monkeypatch.setattr(
+        llm, "unload", lambda model=None: ran.append(f"unload {model or config.MODEL}")
+    )
     return ran
 
 
@@ -70,16 +72,20 @@ def test_the_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
-    assert steps == [
-        "fetch",
-        "summarize",
-        "label",
-        "brief",
-        "build",
-        "send 1",
-        "unload",
-        "index",  # after the chat model is unloaded: one model at a time
-    ]
+    assert (
+        steps
+        == [
+            "fetch",
+            "label",
+            f"unload {config.TOPIC_MODEL}",  # before the chat model loads: one model at a time
+            "summarize",
+            "brief",
+            "build",
+            "send 1",
+            f"unload {config.MODEL}",
+            "index",
+        ]
+    )
 
 
 def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):

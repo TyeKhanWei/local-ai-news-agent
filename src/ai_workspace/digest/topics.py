@@ -1,4 +1,4 @@
-"""The label step of the digest: the local model gives each post one topic."""
+"""The label step of the digest: the topic model gives each post one topic."""
 
 import sqlite3
 from collections.abc import Iterator
@@ -49,13 +49,13 @@ def topic_prompt(article: Article) -> str:
 def label_topics(
     database: sqlite3.Connection, since: str
 ) -> Iterator[tuple[Article, str]]:
-    """Give a topic to each article published since a time that has none from this model yet.
+    """Give a topic to each article published since a time that has none from TOPIC_MODEL yet.
 
     The time is ISO 8601 in UTC. Short teasers are labelled too. Each topic is saved as
     soon as it is picked, so an interrupted run loses nothing.
     """
-    waiting = articles_without_topic(database, since, config.MODEL)
+    waiting = articles_without_topic(database, since, config.TOPIC_MODEL)
     for article in waiting:
-        topic = topic_from_reply(chat(topic_prompt(article)))
-        save_topic(database, article.url, config.MODEL, topic)
+        topic = topic_from_reply(chat(topic_prompt(article), config.TOPIC_MODEL))
+        save_topic(database, article.url, config.TOPIC_MODEL, topic)
         yield article, topic

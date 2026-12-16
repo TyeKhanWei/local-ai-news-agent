@@ -6,10 +6,10 @@ import urllib.request
 from ai_workspace.core import config
 
 
-def chat(prompt: str) -> str:
-    """Send one message to the local model and return its reply."""
+def chat(prompt: str, model: str | None = None) -> str:
+    """Send one message to a local model (MODEL unless another is named) and return its reply."""
     body = {
-        "model": config.MODEL,
+        "model": model or config.MODEL,
         "reasoning_effort": config.REASONING_EFFORT,
         "messages": [{"role": "user", "content": prompt}],
     }
@@ -25,9 +25,12 @@ def chat(prompt: str) -> str:
     return reply["choices"][0]["message"]["content"]
 
 
-def unload() -> None:
-    """Ask Ollama to drop the model from memory now, instead of after its usual five minutes."""
-    body = {"model": config.MODEL, "keep_alive": 0}
+def unload(model: str | None = None) -> None:
+    """Ask Ollama to drop a model (MODEL unless another is named) from memory now.
+
+    Without this, Ollama keeps a model loaded for five minutes after its last use.
+    """
+    body = {"model": model or config.MODEL, "keep_alive": 0}
     urllib.request.urlopen(
         urllib.request.Request(
             f"http://{config.OLLAMA_HOST}/api/generate",

@@ -1,4 +1,7 @@
-"""Run the whole digest once a day: fetch, summarize, label, brief, build, send.
+"""Run the whole digest once a day: fetch, label, summarize, brief, build, send.
+
+Topics come first, from the small topic model, which is unloaded before the chat model
+summarizes, so the two are never in memory together and the chat model loads once.
 
 Then it indexes the new articles, so Kopi can find them by meaning. That comes last,
 after the chat model is unloaded, so only one model is in memory at a time and the
@@ -21,8 +24,8 @@ from ai_workspace.core.storage.digests import digest_was_sent
 
 STEPS = (
     "fetch_news.py",
-    "summarize_news.py",
     "label_topics.py",
+    "summarize_news.py",
     "brief_digest.py",
     "build_digest.py",
     "send_digest.py",

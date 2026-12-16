@@ -40,7 +40,8 @@ def test_the_reply_becomes_one_known_topic_or_other(reply, topic):
 def test_every_recent_post_is_labelled_once_even_a_short_one(monkeypatch, database):
     prompts = []
 
-    def fake_chat(prompt):
+    def fake_chat(prompt, model):
+        assert model == config.TOPIC_MODEL
         prompts.append(prompt)
         return "tools"
 
@@ -59,7 +60,7 @@ def test_every_recent_post_is_labelled_once_even_a_short_one(monkeypatch, databa
 
 
 def test_a_post_older_than_the_start_is_left_alone(monkeypatch, database):
-    def model_must_not_be_called(prompt):
+    def model_must_not_be_called(prompt, _model):
         pytest.fail(f"the model was called with: {prompt[:40]}")
 
     monkeypatch.setattr(topics, "chat", model_must_not_be_called)
@@ -71,7 +72,7 @@ def test_a_post_older_than_the_start_is_left_alone(monkeypatch, database):
 def test_only_the_start_of_a_long_post_reaches_the_model(monkeypatch, database):
     prompts = []
 
-    def fake_chat(prompt):
+    def fake_chat(prompt, _model):
         prompts.append(prompt)
         return "research"
 

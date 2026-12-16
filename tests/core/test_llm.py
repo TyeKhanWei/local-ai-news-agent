@@ -48,6 +48,22 @@ def test_unload_asks_ollama_to_drop_the_model_now(monkeypatch):
     assert sent["timeout"] == config.WEB_TIMEOUT_SECONDS
 
 
+def test_chat_and_unload_can_name_another_model(monkeypatch):
+    models = []
+
+    def fake_urlopen(request, **_options):
+        models.append(json.loads(request.data)["model"])
+        reply = {"choices": [{"message": {"role": "assistant", "content": "tools"}}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+
+    llm.chat("Which topic?", "small-model")
+    llm.unload("small-model")
+
+    assert models == ["small-model", "small-model"]
+
+
 def test_embed_sends_all_texts_at_once_and_returns_one_vector_each(monkeypatch):
     sent = {}
 

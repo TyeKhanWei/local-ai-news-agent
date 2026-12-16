@@ -40,16 +40,18 @@ def test_the_student_is_scored_on_test_posts_only_and_the_result_saved(
     replies = iter(["business", "tools", "tools", "business"])
     used, unloaded = [], []
 
-    def fake_chat(_prompt):
-        used.append(config.MODEL)
+    def fake_chat(_prompt, model):
+        used.append(model)
         return next(replies)
 
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
     monkeypatch.setattr(config, "EVALS_DIR", tmp_path)
-    monkeypatch.setattr(config, "MODEL", config.MODEL)  # the script changes it
+    monkeypatch.setattr(
+        config, "TOPIC_MODEL", config.TOPIC_MODEL
+    )  # the script changes it
     monkeypatch.setattr(agreement, "is_test_post", lambda url: not url.endswith("/3"))
     monkeypatch.setattr(topics, "chat", fake_chat)
-    monkeypatch.setattr(llm, "unload", lambda: unloaded.append(config.MODEL))
+    monkeypatch.setattr(llm, "unload", unloaded.append)
     monkeypatch.setattr(sys, "argv", ["score_student.py", *argv])
 
     runpy.run_path(SCRIPT, run_name="__main__")

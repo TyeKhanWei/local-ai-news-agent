@@ -2,7 +2,7 @@ import runpy
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ai_workspace.core import config
+from ai_workspace.core import config, llm
 from ai_workspace.core.storage.articles import Article
 from ai_workspace.digest import topics
 
@@ -19,9 +19,12 @@ def test_the_script_prints_each_label_and_the_count(monkeypatch, tmp_path, capsy
 
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
     monkeypatch.setattr(topics, "label_topics", fake_label_topics)
+    unloaded = []
+    monkeypatch.setattr(llm, "unload", unloaded.append)
 
     runpy.run_path(SCRIPT, run_name="__main__")
 
     output = capsys.readouterr().out
     assert "research    Example: A title" in output
-    assert f"Topics labelled with {config.MODEL}: 1" in output
+    assert f"Topics labelled with {config.TOPIC_MODEL}: 1" in output
+    assert unloaded == [config.TOPIC_MODEL]
