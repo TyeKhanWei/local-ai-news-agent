@@ -51,6 +51,7 @@ with closing(open_database(config.DATABASE_PATH)) as database:
     result = ask(question, tools, memories, date.today())
     remember(database, question, result.answer)
 llm.unload()  # one model at a time: free the chat model when the chat is over
+llm.unload(config.EMBED_MODEL)  # and the embedder, which saved the chat to memory
 
 print(result.answer)
 print(f"\n-# Tools used: {', '.join(result.used) or 'none'}")

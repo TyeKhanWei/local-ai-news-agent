@@ -34,7 +34,8 @@ def test_the_agent_answers_with_a_tool_and_remembers_the_chat(
     monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(loop, "chat_with_tools", fake_chat)
     monkeypatch.setattr(memory, "embed", lambda texts: [[1.0, 0.0] for _ in texts])
-    monkeypatch.setattr(llm, "unload", lambda _model=None: None)
+    unloaded = []
+    monkeypatch.setattr(llm, "unload", lambda model=None: unloaded.append(model))
     monkeypatch.setattr(sys, "argv", ["agent.py", "How is Nvidia doing?"])
 
     runpy.run_path(SCRIPT, run_name="__main__")
