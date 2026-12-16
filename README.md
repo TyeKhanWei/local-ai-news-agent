@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Next is Phase 4: fine-tuning a small model to label topics as well as a bigger one does.
+Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
 
 ## Setup
 
@@ -119,7 +119,7 @@ uv run scripts/sweep_seats.py 2 5 10
 
 This scores RAG with different numbers of chunks (here 5 and 10), two runs each, because the model's replies vary a little between runs. Every count from 5 to 15 averaged about 18/24, while more chunks made answers slower; 8 is used, the fewest that find a right source for 17 of the 19 answerable questions. The number is `TOP_CHUNKS` in `src/ai_workspace/core/config.py`.
 
-## Teach a small model (Phase 4, in progress)
+## Teach a small model (Phase 4)
 
 ```bash
 uv run scripts/label_with_teacher.py
