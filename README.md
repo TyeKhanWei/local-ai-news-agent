@@ -148,6 +148,16 @@ uv run scripts/score_student.py qwen3.5-0.8b-topics
 
 The first script adds the trained adapters into a copy of the student's original weights (`data/finetune/qwen3.5-0.8b-topics/`, 1.6 GB) and imports it into Ollama as `qwen3.5-0.8b-topics`, stored at the same 8-bit format as Ollama's own `qwen3.5:0.8b` (1.3 GB). It takes a few seconds. From then on it is an ordinary Ollama model, so the second line scores it like any other. After fine-tuning, the student agreed with the teacher on 105 of the 127 test posts (83%), up from 31%, close to the 87% of `qwen3.5:9b` at a tenth of its size. It labelled 674 posts in under two minutes.
 
+## Stock research helper (Phase 5, in progress)
+
+```bash
+uv run scripts/fetch_prices.py
+uv run scripts/fetch_stock_news.py
+uv run scripts/stock_report.py
+```
+
+The watchlist is `WATCHLIST` in `src/ai_workspace/core/config.py`: five AI-related companies (Nvidia, Microsoft, Alphabet, AMD and TSMC). The first script downloads a year of daily closing prices for each from Yahoo Finance's chart data (free and without a key, but unofficial, so once a day) and prints the latest close and how it moved. The second reads a week of news headlines per company from a Google News search feed, with the same feed reader the digest uses, and saves the new ones. The third writes the report to `data/reports/DATE-stocks.md`: a table of figures (day, week, month and year change, and how far below the year's high), then a short summary of each company's headlines by the local model. Every number is calculated by code; the model only summarizes the headlines and is told not to give advice or guess prices. Yahoo fills in a day's close some hours after the market shuts, so a morning report shows the close of two days before.
+
 ## Checks
 
 ```bash
