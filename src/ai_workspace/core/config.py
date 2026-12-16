@@ -52,9 +52,10 @@ LORA_BATCH_SIZE = 2
 # The third training run; the first two are kept in Ollama as qwen3.5-0.8b-topics and -topics2.
 TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics3"
 TUNED_STUDENT_QUANTIZE = "mxfp8"
-# The model that gives each post its topic in the digest. The fine-tuned student agreed with
-# the teacher on 74% of posts it never trained on (qwen3.5:9b: 85%), so the 9b stays for now.
-TOPIC_MODEL = MODEL
+# The model that gives each post its topic in the digest. The third fine-tuned student agrees
+# with the teacher on 198 of 234 posts it never trained on (qwen3.5:9b: 199), and labels a post
+# in 0.04 s with 3.4 GB loaded (the 9b: 0.86 s, 12.5 GB).
+TOPIC_MODEL = TUNED_STUDENT_MODEL
 REASONING_EFFORT = "none"  # "none" skips the model's thinking step before it answers
 REQUEST_TIMEOUT_SECONDS = 300  # a local model can take minutes on a long answer
 
