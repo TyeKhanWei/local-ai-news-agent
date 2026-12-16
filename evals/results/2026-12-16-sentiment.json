@@ -1,0 +1,17 @@
+{
+  "teacher": "gemma4:12b",
+  "embedding_model": "embeddinggemma-2:270m",
+  "model": "nearest average vector per sentiment",
+  "run_at": "2026-12-16T13:11:15+00:00",
+  "trained_on": 411,
+  "agrees": "67/109",
+  "always_commonest": {
+    "sentiment": "negative",
+    "agrees": "42/109"
+  },
+  "by_sentiment": {
+    "neutral": "20/37",
+    "negative": "28/42",
+    "positive": "19/30"
+  }
+}

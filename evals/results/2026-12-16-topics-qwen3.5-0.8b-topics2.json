@@ -1,0 +1,17 @@
+{
+  "model": "qwen3.5-0.8b-topics2",
+  "teacher": "gemma4:12b",
+  "run_at": "2026-12-16T12:59:45+00:00",
+  "agrees": "63/134",
+  "always_commonest": {
+    "topic": "business",
+    "agrees": "64/134"
+  },
+  "by_topic": {
+    "tools": "6/31",
+    "business": "56/64",
+    "models": "1/19",
+    "engineering": "0/7",
+    "research": "0/13"
+  }
+}
