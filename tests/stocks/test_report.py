@@ -82,3 +82,11 @@ def test_the_news_ends_with_the_mood_of_the_weeks_headlines(monkeypatch, databas
         "Chips.\n\nHeadline mood, by the sentiment model: 1 positive, 1 negative, 0 neutral (of 2 this week)."
         in text
     )
+
+
+def test_the_latest_report_is_the_newest_file(tmp_path):
+    assert report.latest_report(tmp_path / "missing") is None
+    (tmp_path / "2026-12-15-stocks.md").write_text("old")
+    (tmp_path / "2026-12-16-stocks.md").write_text("new")
+
+    assert report.latest_report(tmp_path) == "new"

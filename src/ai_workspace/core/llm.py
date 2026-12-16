@@ -2,6 +2,7 @@
 
 import json
 import urllib.request
+from typing import Any
 
 from ai_workspace.core import config
 
@@ -23,6 +24,31 @@ def chat(prompt: str, model: str | None = None) -> str:
     ) as response:
         reply = json.load(response)
     return reply["choices"][0]["message"]["content"]
+
+
+def chat_with_tools(
+    messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Send a conversation and the tools the model may ask for; return the model's message.
+
+    The message has the reply in "content", or the tool calls it wants in "tool_calls".
+    """
+    body = {
+        "model": config.MODEL,
+        "reasoning_effort": config.REASONING_EFFORT,
+        "messages": messages,
+        "tools": tools,
+    }
+    with urllib.request.urlopen(
+        urllib.request.Request(
+            f"http://{config.OLLAMA_HOST}/v1/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        ),
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+    ) as response:
+        reply = json.load(response)
+    return reply["choices"][0]["message"]
 
 
 def unload(model: str | None = None) -> None:

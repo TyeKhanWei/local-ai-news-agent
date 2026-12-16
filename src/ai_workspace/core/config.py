@@ -113,3 +113,11 @@ STOCK_NEWS_DAYS = 7
 # How many of a stock's newest headlines the model reads for its summary.
 STOCK_HEADLINES = 12
 REPORTS_DIR = DATA_DIR / "reports"
+
+# Phase 6: the personal agent. A question may take this many rounds of tool use at most,
+# so a model that keeps asking for tools cannot loop for ever.
+AGENT_MAX_STEPS = 5
+# How many past chats closest in meaning to a new question the agent is reminded of.
+AGENT_MEMORIES = 3
+# The only folder the agent may write to.
+AGENT_NOTES_DIR = DATA_DIR / "agent" / "notes"

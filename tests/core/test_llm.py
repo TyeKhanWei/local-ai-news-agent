@@ -64,6 +64,22 @@ def test_chat_and_unload_can_name_another_model(monkeypatch):
     assert models == ["small-model", "small-model"]
 
 
+def test_chat_with_tools_sends_the_conversation_and_the_tools(monkeypatch):
+    sent = {}
+    message = {"role": "assistant", "content": "", "tool_calls": [{"id": "1"}]}
+
+    def fake_urlopen(request, **_options):
+        sent["body"] = json.loads(request.data)
+        return io.BytesIO(json.dumps({"choices": [{"message": message}]}).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+    tools = [{"type": "function", "function": {"name": "search_news"}}]
+
+    assert llm.chat_with_tools([{"role": "user", "content": "Hi"}], tools) == message
+    assert sent["body"]["tools"] == tools
+    assert sent["body"]["model"] == config.MODEL
+
+
 def test_embed_sends_all_texts_at_once_and_returns_one_vector_each(monkeypatch):
     sent = {}
 

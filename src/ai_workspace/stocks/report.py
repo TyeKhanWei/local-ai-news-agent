@@ -2,6 +2,7 @@
 
 import sqlite3
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from ai_workspace.core import config
 from ai_workspace.core.llm import chat
@@ -106,3 +107,9 @@ def render_report(report_date: str, rows: list[tuple[str, Figures, str]]) -> str
 
 def _percent(change: float | None) -> str:
     return "n/a" if change is None else f"{change:+.1f}%"
+
+
+def latest_report(folder: Path) -> str | None:
+    """Return the newest saved stock report, or None if there is none yet."""
+    reports = sorted(folder.glob("*-stocks.md")) if folder.is_dir() else []
+    return reports[-1].read_text(encoding="utf-8") if reports else None

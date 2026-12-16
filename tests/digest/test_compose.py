@@ -151,3 +151,15 @@ def test_the_digest_uses_the_saved_brief_and_topics_without_the_model(database):
     assert cards_of(today[1])[0]["color"] == compose.TOPICS["tools"][2]
     assert today == compose.build_digest(database, "2026-11-19")
     assert "0 posts" in tomorrow[0]["content"]
+
+
+def test_a_saved_digest_becomes_plain_text():
+    messages = [
+        {"content": "# AI news"},
+        {
+            "content": "",
+            "embeds": [{"title": "Chips", "description": "Nvidia paused."}],
+        },
+    ]
+
+    assert compose.digest_text(messages) == "# AI news\nChips: Nvidia paused."

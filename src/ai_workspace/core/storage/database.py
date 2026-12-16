@@ -61,6 +61,14 @@ CREATE TABLE IF NOT EXISTS posted_messages (
     message_id INTEGER NOT NULL,
     PRIMARY KEY (digest_date, position)
 );
+CREATE TABLE IF NOT EXISTS agent_memories (
+    id INTEGER PRIMARY KEY,
+    asked_at TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    model TEXT NOT NULL,
+    vector BLOB NOT NULL
+);
 CREATE TABLE IF NOT EXISTS prices (
     symbol TEXT NOT NULL,
     day TEXT NOT NULL,

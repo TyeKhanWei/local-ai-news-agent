@@ -7,7 +7,7 @@ topic, one line each.
 
 import sqlite3
 from datetime import UTC, date, datetime, timedelta
-from typing import NotRequired, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from ai_workspace.core import config
 from ai_workspace.core.storage.articles import Article
@@ -148,3 +148,16 @@ def _teaser(article: Article) -> str:
     """Return the post's own text when it is short enough to read as a teaser."""
     text = plain_text(article.content)
     return text if len(text) < config.SUMMARY_MIN_CHARS else ""
+
+
+def digest_text(messages: list[dict[str, Any]]) -> str:
+    """Return a saved digest, as read back from its file, as plain text: each message and card."""
+    parts = []
+    for message in messages:
+        if message.get("content"):
+            parts.append(message["content"])
+        parts.extend(
+            f"{card.get('title', '')}: {card.get('description', '')}"
+            for card in message.get("embeds", [])
+        )
+    return "\n".join(parts)
