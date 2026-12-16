@@ -6,7 +6,7 @@ The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions 
 
 ## Status
 
-Two tools work and run every day. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
+Two tools run every day, and three more run on demand. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions about the saved news and resends a day's digest on request. Since Phase 3 it answers with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them. The student is not yet as good as the 9b, so the digest still labels topics with the 9b; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
 
 ## Setup
 
@@ -89,7 +89,7 @@ scripts/kopi.sh on
 
 This asks macOS to start Kopi now and every time you log in, and to restart it 30 seconds after it stops for any reason. `scripts/kopi.sh off` stops it, and `scripts/kopi.sh status` says which it is. Its log is `~/Library/Logs/ai-workspace/kopi.log`. Waiting for a question, Kopi uses about 80 MB; the model takes about 8 GB while it answers and is unloaded after five quiet minutes.
 
-## Ask the news by meaning (RAG, in progress)
+## Ask the news by meaning (RAG, Phase 3)
 
 ```bash
 ollama pull embeddinggemma-2:270m
