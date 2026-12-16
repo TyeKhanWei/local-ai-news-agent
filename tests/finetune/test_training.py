@@ -9,4 +9,7 @@ def test_lora_command_trains_the_student_on_the_finetune_folder():
     assert command[command.index("--model") + 1] == config.STUDENT_WEIGHTS
     assert command[command.index("--data") + 1] == str(config.FINETUNE_DIR)
     assert command[command.index("--iters") + 1] == "10"
+    assert command[command.index("--learning-rate") + 1] == str(
+        config.LORA_LEARNING_RATE
+    )
     assert "--mask-prompt" in command

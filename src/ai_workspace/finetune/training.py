@@ -14,6 +14,7 @@ def lora_command(steps: int) -> list[str]:
         "--mask-prompt",
         "--iters", str(steps),
         "--batch-size", str(config.LORA_BATCH_SIZE),
+        "--learning-rate", str(config.LORA_LEARNING_RATE),
         # Re-compute some in-between results instead of keeping them, to fit in memory.
         "--grad-checkpoint",
         "--adapter-path", str(config.FINETUNE_DIR / "adapters"),

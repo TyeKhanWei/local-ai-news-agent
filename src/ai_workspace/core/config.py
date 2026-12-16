@@ -39,14 +39,17 @@ VALID_SHARE = 0.1  # watched during training to catch over-learning
 STUDENT_MODEL = "qwen3.5:0.8b"
 # The same student as Hugging Face weights, which MLX fine-tunes on this Mac.
 STUDENT_WEIGHTS = "Qwen/Qwen3.5-0.8B"
-# LoRA training: 220 steps of 2 examples is one pass over the 440 training examples.
-# In a 20-step test the validation loss fell from 4.80 to 0.40, so one pass is a fair start.
-LORA_STEPS = 220
+# LoRA training: 660 steps of 2 examples is three passes over the 440 training examples.
+# One pass at mlx-lm's default rate (1e-5) under-learned: the student then matched the
+# teacher on only 80% of its own training posts.
+LORA_STEPS = 660
+LORA_LEARNING_RATE = 1e-4
 # A batch of 4 ran out of GPU memory on the 16 GB Mac; 2 fits with gradient checkpointing.
 LORA_BATCH_SIZE = 2
 # The fine-tuned student as an Ollama model, stored at the same 8-bit format as Ollama's
 # own qwen3.5:0.8b, so the two compare fairly.
-TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics"
+# The second training run; the first is kept in Ollama as qwen3.5-0.8b-topics.
+TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics2"
 TUNED_STUDENT_QUANTIZE = "mxfp8"
 # The model that gives each post its topic in the digest. The fine-tuned student agreed with
 # the teacher on 74% of posts it never trained on (qwen3.5:9b: 85%), so the 9b stays for now.
