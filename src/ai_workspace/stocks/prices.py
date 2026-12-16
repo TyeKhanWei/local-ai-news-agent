@@ -44,7 +44,7 @@ def parse_chart(data: bytes) -> list[tuple[str, float]]:
 
 
 def fetch_prices(database: sqlite3.Connection) -> list[PriceResult]:
-    """Download a year of closing prices for each stock on the watchlist and save them.
+    """Download two years of closing prices for each stock on the watchlist and save them.
 
     A stock that fails is reported in its result, and the others still run.
     """

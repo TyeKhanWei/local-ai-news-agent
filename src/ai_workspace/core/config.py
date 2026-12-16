@@ -103,9 +103,10 @@ WATCHLIST = {
     "TSM": "TSMC",
 }
 # Daily closing prices come from Yahoo Finance's chart data: free and without a key, but
-# unofficial, so it is read once a day per stock and may change without notice.
+# unofficial, so it is read once a day per stock and may change without notice. Two years,
+# because a year of changes needs one close more than the 251 trading days of "1y".
 PRICE_URL = (
-    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1y&interval=1d"
+    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=2y&interval=1d"
 )
 # Headlines come from a Google News search feed, which allows personal feed-reader use.
 STOCK_NEWS_URL = "https://news.google.com/rss/search?q=%22{name}%22+stock+when:7d&hl=en-US&gl=US&ceid=US:en"
