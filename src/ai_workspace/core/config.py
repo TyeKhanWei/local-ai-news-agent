@@ -41,15 +41,16 @@ STUDENT_MODEL = "qwen3.5:0.8b"
 STUDENT_WEIGHTS = "Qwen/Qwen3.5-0.8B"
 # LoRA training: 660 steps of 2 examples is three passes over the 440 training examples.
 # One pass at mlx-lm's default rate (1e-5) under-learned: the student then matched the
-# teacher on only 80% of its own training posts.
+# teacher on only 80% of its own training posts. Three passes at 1e-4 collapsed: it
+# answered business to every post. So the third run tries 3e-5.
 LORA_STEPS = 660
-LORA_LEARNING_RATE = 1e-4
+LORA_LEARNING_RATE = 3e-5
 # A batch of 4 ran out of GPU memory on the 16 GB Mac; 2 fits with gradient checkpointing.
 LORA_BATCH_SIZE = 2
 # The fine-tuned student as an Ollama model, stored at the same 8-bit format as Ollama's
 # own qwen3.5:0.8b, so the two compare fairly.
-# The second training run; the first is kept in Ollama as qwen3.5-0.8b-topics.
-TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics2"
+# The third training run; the first two are kept in Ollama as qwen3.5-0.8b-topics and -topics2.
+TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics3"
 TUNED_STUDENT_QUANTIZE = "mxfp8"
 # The model that gives each post its topic in the digest. The fine-tuned student agreed with
 # the teacher on 74% of posts it never trained on (qwen3.5:9b: 85%), so the 9b stays for now.
