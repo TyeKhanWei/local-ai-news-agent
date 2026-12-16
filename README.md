@@ -158,6 +158,12 @@ uv run scripts/stock_report.py
 
 The watchlist is `WATCHLIST` in `src/ai_workspace/core/config.py`: five AI-related companies (Nvidia, Microsoft, Alphabet, AMD and TSMC). The first script downloads a year of daily closing prices for each from Yahoo Finance's chart data (free and without a key, but unofficial, so once a day) and prints the latest close and how it moved. The second reads a week of news headlines per company from a Google News search feed, with the same feed reader the digest uses, and saves the new ones. The third writes the report to `data/reports/DATE-stocks.md`: a table of figures (day, week, month and year change, and how far below the year's high), then a short summary of each company's headlines by the local model. Every number is calculated by code; the model only summarizes the headlines and is told not to give advice or guess prices. Yahoo fills in a day's close some hours after the market shuts, so a morning report shows the close of two days before.
 
+```bash
+uv run scripts/train_sentiment.py
+```
+
+This trains a small sentiment model for the headlines (the optional machine-learning task of Phase 5). The teacher, `gemma4:12b`, says whether each headline is good, bad or neither for the company's shareholders, and each headline's title is embedded with `embeddinggemma-2:270m`. The model is plain Python: one average vector per sentiment, and a headline gets the sentiment whose average is closest in meaning. It learns from the training part of the headlines (split by web address, as in Phase 4) and is scored on the test part against always giving the commonest answer; the result goes to `evals/results/`. The report then ends each company's news with its headline mood: how many of the week's headlines the model calls positive, negative and neutral, counted by code.
+
 ## Checks
 
 ```bash

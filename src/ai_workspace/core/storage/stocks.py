@@ -1,7 +1,9 @@
-"""Saves and reads the stock helper's records: daily prices, headlines and news summaries."""
+"""Saves and reads the stock helper's records: prices, headlines, their sentiment and summaries."""
 
 import sqlite3
 from dataclasses import dataclass
+
+from ai_workspace.core.storage.chunks import vector_from_bytes, vector_to_bytes
 
 
 @dataclass(frozen=True)
@@ -83,3 +85,68 @@ def load_stock_summary(
         (report_date, symbol, model),
     ).fetchone()
     return row[0] if row else None
+
+
+def headlines_without(
+    database: sqlite3.Connection, table: str, model: str
+) -> list[Headline]:
+    """Return every headline that has no row from this model yet in a per-headline table."""
+    if table not in ("headline_sentiments", "headline_vectors"):
+        raise ValueError(f"not a per-headline table: {table}")
+    rows = database.execute(
+        f"""
+        SELECT n.symbol, n.url, n.title, n.published FROM stock_news n
+        WHERE NOT EXISTS (
+            SELECT 1 FROM {table} t
+            WHERE t.url = n.url AND t.symbol = n.symbol AND t.model = ?
+        )
+        ORDER BY n.published
+        """,  # noqa: S608 - the table name is one of two fixed names, checked above
+        (model,),
+    )
+    return [Headline(*row) for row in rows]
+
+
+def save_sentiment(
+    database: sqlite3.Connection, headline: Headline, model: str, sentiment: str
+) -> None:
+    """Save the sentiment a model gave one headline."""
+    with database:
+        database.execute(
+            "INSERT OR REPLACE INTO headline_sentiments VALUES (?, ?, ?, ?)",
+            (headline.url, headline.symbol, model, sentiment),
+        )
+
+
+def sentiments_by_model(
+    database: sqlite3.Connection, model: str
+) -> dict[tuple[str, str], str]:
+    """Return every sentiment this model gave, by (web address, stock)."""
+    rows = database.execute(
+        "SELECT url, symbol, sentiment FROM headline_sentiments WHERE model = ?",
+        (model,),
+    )
+    return {(url, symbol): sentiment for url, symbol, sentiment in rows}
+
+
+def save_headline_vectors(
+    database: sqlite3.Connection,
+    model: str,
+    pairs: list[tuple[Headline, list[float]]],
+) -> None:
+    """Save the embedding of each headline's title."""
+    with database:
+        database.executemany(
+            "INSERT OR REPLACE INTO headline_vectors VALUES (?, ?, ?, ?)",
+            [(h.url, h.symbol, model, vector_to_bytes(v)) for h, v in pairs],
+        )
+
+
+def headline_vectors(
+    database: sqlite3.Connection, model: str
+) -> dict[tuple[str, str], list[float]]:
+    """Return every saved headline embedding from this model, by (web address, stock)."""
+    rows = database.execute(
+        "SELECT url, symbol, vector FROM headline_vectors WHERE model = ?", (model,)
+    )
+    return {(url, symbol): vector_from_bytes(data) for url, symbol, data in rows}

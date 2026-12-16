@@ -1,11 +1,18 @@
+import pytest
+
 from ai_workspace.core.storage.stocks import (
     Headline,
+    headline_vectors,
     headlines_since,
+    headlines_without,
     load_prices,
     load_stock_summary,
+    save_headline_vectors,
     save_headlines,
     save_prices,
+    save_sentiment,
     save_stock_summary,
+    sentiments_by_model,
 )
 
 
@@ -37,3 +44,21 @@ def test_a_summary_is_kept_per_day_stock_and_model(database):
         load_stock_summary(database, "2026-12-16", "NVDA", "qwen") == "Chips sold well."
     )
     assert load_stock_summary(database, "2026-12-16", "NVDA", "gemma") is None
+
+
+def test_sentiments_and_vectors_are_kept_per_model_and_missing_ones_are_found(database):
+    first = Headline("NVDA", "https://e.com/1", "Up", "2026-12-14T08:00:00+00:00")
+    second = Headline("NVDA", "https://e.com/2", "Down", "2026-12-15T08:00:00+00:00")
+    save_headlines(database, [first, second])
+    save_sentiment(database, first, "gemma", "positive")
+    save_headline_vectors(database, "embed", [(second, [0.5, 0.25])])
+
+    assert headlines_without(database, "headline_sentiments", "gemma") == [second]
+    assert headlines_without(database, "headline_vectors", "embed") == [first]
+    assert sentiments_by_model(database, "gemma") == {(first.url, "NVDA"): "positive"}
+    assert headline_vectors(database, "embed") == {(second.url, "NVDA"): [0.5, 0.25]}
+
+
+def test_only_the_two_headline_tables_can_be_asked_for(database):
+    with pytest.raises(ValueError, match="not a per-headline table"):
+        headlines_without(database, "articles; DROP TABLE prices", "gemma")

@@ -7,12 +7,14 @@ from ai_workspace.core import config
 from ai_workspace.core.llm import chat
 from ai_workspace.core.storage.stocks import (
     Headline,
+    headline_vectors,
     headlines_since,
     load_prices,
     load_stock_summary,
     save_stock_summary,
 )
 from ai_workspace.stocks.figures import Figures, calculate
+from ai_workspace.stocks.sentiment import mood
 
 PROMPT = """Below are this week's news headlines about {name} ({symbol}).
 In two or three plain sentences, say what the news is about. Use only the headlines.
@@ -50,12 +52,30 @@ def news_prompt(symbol: str, name: str, headlines: list[Headline]) -> str:
     return PROMPT.format(name=name, symbol=symbol, headlines=lines)
 
 
-def make_report(database: sqlite3.Connection, report_date: str) -> str:
-    """Return the day's report as Markdown: a table of figures, then the news per stock."""
+def make_report(
+    database: sqlite3.Connection, report_date: str, centroids: dict[str, list[float]]
+) -> str:
+    """Return the day's report as Markdown: a table of figures, then the news per stock.
+
+    Each stock's news ends with its headline mood: the sentiment model's count of this
+    week's headlines, from the centroids given.
+    """
+    since = datetime.now(UTC) - timedelta(days=config.STOCK_NEWS_DAYS)
+    vectors = headline_vectors(database, config.EMBED_MODEL)
     rows = []
     for symbol, name in config.WATCHLIST.items():
         figures = calculate(symbol, load_prices(database, symbol))
-        rows.append((name, figures, news_summary(database, report_date, symbol, name)))
+        news = news_summary(database, report_date, symbol, name)
+        week = headlines_since(database, symbol, since.isoformat(timespec="seconds"))
+        found = [vectors[(h.url, symbol)] for h in week if (h.url, symbol) in vectors]
+        if found and centroids:
+            counts = mood(centroids, found)
+            news += (
+                f"\n\nHeadline mood, by the sentiment model: {counts['positive']} positive,"
+                f" {counts['negative']} negative, {counts['neutral']} neutral"
+                f" (of {len(found)} this week)."
+            )
+        rows.append((name, figures, news))
     return render_report(report_date, rows)
 
 

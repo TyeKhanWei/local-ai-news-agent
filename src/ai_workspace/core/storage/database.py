@@ -74,6 +74,20 @@ CREATE TABLE IF NOT EXISTS stock_news (
     published TEXT,
     PRIMARY KEY (url, symbol)
 );
+CREATE TABLE IF NOT EXISTS headline_sentiments (
+    url TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    model TEXT NOT NULL,
+    sentiment TEXT NOT NULL,
+    PRIMARY KEY (url, symbol, model)
+);
+CREATE TABLE IF NOT EXISTS headline_vectors (
+    url TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    model TEXT NOT NULL,
+    vector BLOB NOT NULL,
+    PRIMARY KEY (url, symbol, model)
+);
 CREATE TABLE IF NOT EXISTS stock_summaries (
     report_date TEXT NOT NULL,
     symbol TEXT NOT NULL,

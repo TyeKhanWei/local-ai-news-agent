@@ -1,7 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
 from ai_workspace.core import config
-from ai_workspace.core.storage.stocks import Headline, save_headlines, save_prices
+from ai_workspace.core.storage.stocks import (
+    Headline,
+    save_headline_vectors,
+    save_headlines,
+    save_prices,
+)
 from ai_workspace.stocks import report
 from ai_workspace.stocks.figures import calculate
 
@@ -38,7 +43,7 @@ def test_the_report_shows_the_figures_then_the_news(monkeypatch, database):
     monkeypatch.setattr(config, "WATCHLIST", {"NVDA": "Nvidia"})
     save_prices(database, "NVDA", [("2026-12-15", 100.0), ("2026-12-16", 110.0)])
 
-    text = report.make_report(database, "2026-12-16")
+    text = report.make_report(database, "2026-12-16", {})
 
     assert text.startswith("# Stock report · 2026-12-16\n")
     assert "| Nvidia (NVDA) | 110.00 | +10.0% | n/a | n/a | n/a | 0.0% |" in text
@@ -52,3 +57,28 @@ def test_a_falling_stock_shows_minus_signs():
     text = report.render_report("2026-12-16", [("AMD", figures, "News.")])
 
     assert "| AMD (AMD) | 90.00 | -10.0% |" in text
+
+
+def test_the_news_ends_with_the_mood_of_the_weeks_headlines(monkeypatch, database):
+    monkeypatch.setattr(config, "WATCHLIST", {"NVDA": "Nvidia"})
+    monkeypatch.setattr(report, "chat", lambda _prompt: "Chips.")
+    yesterday = (datetime.now(UTC) - timedelta(days=1)).isoformat(timespec="seconds")
+    up = Headline("NVDA", "https://e.com/up", "Up", yesterday)
+    down = Headline("NVDA", "https://e.com/down", "Down", yesterday)
+    save_headlines(database, [up, down])
+    save_headline_vectors(
+        database, config.EMBED_MODEL, [(up, [1.0, 0.0]), (down, [0.0, 1.0])]
+    )
+    save_prices(database, "NVDA", [("2026-12-16", 110.0)])
+    centroids = {
+        "positive": [1.0, 0.1],
+        "negative": [0.1, 1.0],
+        "neutral": [-1.0, -1.0],
+    }
+
+    text = report.make_report(database, "2026-12-16", centroids)
+
+    assert (
+        "Chips.\n\nHeadline mood, by the sentiment model: 1 positive, 1 negative, 0 neutral (of 2 this week)."
+        in text
+    )
