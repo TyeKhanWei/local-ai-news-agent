@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from ai_workspace.core import config, llm
-from ai_workspace.digest import brief, compose, deliver, fetch, summarize, topics
+from ai_workspace.core import config, llm, webhook
+from ai_workspace.digest import brief, compose, fetch, summarize, topics
 from ai_workspace.rag import chunks
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
@@ -58,7 +58,7 @@ def steps(monkeypatch, tmp_path):
     monkeypatch.setattr(topics, "label_topics", fake_label)
     monkeypatch.setattr(brief, "make_brief", fake_brief)
     monkeypatch.setattr(compose, "build_digest", fake_build)
-    monkeypatch.setattr(deliver, "send_to_discord", fake_send)
+    monkeypatch.setattr(webhook, "send_to_discord", fake_send)
     monkeypatch.setattr(chunks, "index_articles", fake_index)
     monkeypatch.setattr(
         llm, "unload", lambda model=None: ran.append(f"unload {model or config.MODEL}")

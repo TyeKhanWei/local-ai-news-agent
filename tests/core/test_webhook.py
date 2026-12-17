@@ -3,8 +3,7 @@ import json
 
 import pytest
 
-from ai_workspace.core import config
-from ai_workspace.digest import deliver
+from ai_workspace.core import config, webhook
 
 
 def discord_answer(number: int) -> io.BytesIO:
@@ -19,16 +18,16 @@ def test_each_message_is_posted_to_the_webhook_and_its_id_returned(monkeypatch):
         posted.append((request.full_url, json.loads(request.data), timeout))
         return discord_answer(1000 + len(posted))
 
-    webhook = "https://discord.com/api/webhooks/123/not-a-real-token"
-    monkeypatch.setattr(config, "DISCORD_WEBHOOK_URL", webhook)
+    address = "https://discord.com/api/webhooks/123/not-a-real-token"
+    monkeypatch.setattr(config, "DISCORD_WEBHOOK_URL", address)
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
-    monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(webhook.urllib.request, "urlopen", fake_urlopen)
 
-    ids = list(deliver.send_to_discord([{"content": "first"}, {"content": "second"}]))
+    ids = list(webhook.send_to_discord([{"content": "first"}, {"content": "second"}]))
 
     assert ids == [1001, 1002]  # Discord's ids are text; the caller gets numbers
     assert [body["content"] for _, body, _ in posted] == ["first", "second"]
-    assert {address for address, _, _ in posted} == {webhook + "?wait=true"}
+    assert {address for address, _, _ in posted} == {address + "?wait=true"}
     assert all(timeout == config.WEB_TIMEOUT_SECONDS for _, _, timeout in posted)
 
 
@@ -43,10 +42,10 @@ def test_messages_cannot_ping_anyone_and_only_cards_show_embeds(monkeypatch):
         config, "DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/x"
     )
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
-    monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(webhook.urllib.request, "urlopen", fake_urlopen)
 
     list(
-        deliver.send_to_discord(
+        webhook.send_to_discord(
             [
                 {"content": "@everyone look at https://example.com"},
                 {"content": "@here", "embeds": [{"title": "A card"}]},
@@ -75,10 +74,10 @@ def test_a_card_with_no_text_is_sent_without_an_empty_content_field(monkeypatch)
         config, "DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/x"
     )
     monkeypatch.setattr(config, "DISCORD_PAUSE_SECONDS", 0)
-    monkeypatch.setattr(deliver.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(webhook.urllib.request, "urlopen", fake_urlopen)
 
     list(
-        deliver.send_to_discord(
+        webhook.send_to_discord(
             [
                 {"content": "## 🔥 Top stories", "embeds": [{"title": "First"}]},
                 {"content": "", "embeds": [{"title": "Second"}]},
@@ -98,7 +97,7 @@ def test_an_address_that_is_not_a_discord_webhook_is_refused(monkeypatch, addres
         pytest.fail(f"a request was made to {request.full_url} (timeout {timeout})")
 
     monkeypatch.setattr(config, "DISCORD_WEBHOOK_URL", address)
-    monkeypatch.setattr(deliver.urllib.request, "urlopen", no_request_allowed)
+    monkeypatch.setattr(webhook.urllib.request, "urlopen", no_request_allowed)
 
     with pytest.raises(ValueError, match="DISCORD_WEBHOOK_URL"):
-        list(deliver.send_to_discord([{"content": "first"}]))
+        list(webhook.send_to_discord([{"content": "first"}]))

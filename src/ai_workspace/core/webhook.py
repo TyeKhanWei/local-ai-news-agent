@@ -1,4 +1,4 @@
-"""The deliver step of the digest: send the day's digest to a Discord channel."""
+"""Post messages to the Discord channel behind the webhook in .env: the digest and the stock report."""
 
 import json
 import time

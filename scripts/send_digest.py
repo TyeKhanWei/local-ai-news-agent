@@ -20,7 +20,7 @@ from ai_workspace.core.storage.digests import (
     posted_count,
     save_posted_message,
 )
-from ai_workspace.digest.deliver import send_to_discord
+from ai_workspace.core.webhook import send_to_discord
 
 today = date.today().isoformat()
 path = config.DIGEST_DIR / f"{today}.json"

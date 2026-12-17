@@ -6,9 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from ai_workspace.core import config
+from ai_workspace.core import config, webhook
 from ai_workspace.core.storage.database import open_database
-from ai_workspace.digest import deliver
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "send_digest.py")
 
@@ -27,7 +26,7 @@ def sent(monkeypatch, tmp_path):
                 messages
             )  # Discord's message id, given as each one is posted
 
-    monkeypatch.setattr(deliver, "send_to_discord", send)
+    monkeypatch.setattr(webhook, "send_to_discord", send)
     return messages
 
 
@@ -64,16 +63,16 @@ def test_a_send_that_stops_halfway_goes_on_from_there_the_next_time(
 ):
     url = "https://example.com/a"
     write_todays_digest(tmp_path, card_url=url)
-    send = deliver.send_to_discord
+    send = webhook.send_to_discord
 
     def times_out_after_one(batch):
         yield from send(batch[:1])
         raise TimeoutError("The read operation timed out")  # as on 30 Nov
 
-    monkeypatch.setattr(deliver, "send_to_discord", times_out_after_one)
+    monkeypatch.setattr(webhook, "send_to_discord", times_out_after_one)
     with pytest.raises(TimeoutError):
         runpy.run_path(SCRIPT, run_name="__main__")
-    monkeypatch.setattr(deliver, "send_to_discord", send)
+    monkeypatch.setattr(webhook, "send_to_discord", send)
     runpy.run_path(SCRIPT, run_name="__main__")
     runpy.run_path(SCRIPT, run_name="__main__")
 
