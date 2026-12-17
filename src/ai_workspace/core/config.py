@@ -49,7 +49,7 @@ LORA_LEARNING_RATE = 3e-5
 LORA_BATCH_SIZE = 2
 # The fine-tuned student as an Ollama model, stored at the same 8-bit format as Ollama's
 # own qwen3.5:0.8b, so the two compare fairly.
-# The third training run; the first two are kept in Ollama as qwen3.5-0.8b-topics and -topics2.
+# The third training run (the first two were deleted; their scores are in evals/results).
 TUNED_STUDENT_MODEL = "qwen3.5-0.8b-topics3"
 TUNED_STUDENT_QUANTIZE = "mxfp8"
 # The model that gives each post its topic in the digest. The third fine-tuned student agrees
