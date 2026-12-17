@@ -132,7 +132,7 @@ uv run scripts/score_student.py
 uv run scripts/score_student.py qwen3.5:9b
 ```
 
-This has a model label the same posts and counts how often it agrees with the teacher on the test posts only, saving the result in `evals/results/`. With no model named it scores the small student, `qwen3.5:0.8b` (1.2 GB). Before fine-tuning, the student agreed on 31% of the 127 test posts, below the 49% of always answering business, while `qwen3.5:9b` agreed on 87%.
+This has a model label the same posts and counts how often it agrees with the teacher on the test posts only, saving the result in `evals/results/`. With no model named it scores the fine-tuned student. Before fine-tuning, the student (`qwen3.5:0.8b`, since deleted) agreed on 31% of the 127 test posts, below the 49% of always answering business, while `qwen3.5:9b` agreed on 87%.
 
 ```bash
 uv run scripts/make_dataset.py

@@ -16,7 +16,7 @@ SCRIPT = str(Path(__file__).parents[2] / "scripts" / "score_student.py")
 
 
 @pytest.mark.parametrize(
-    ("argv", "model"), [([], "qwen3.5:0.8b"), (["other:1b"], "other:1b")]
+    ("argv", "model"), [([], "qwen3.5-0.8b-topics3"), (["other:1b"], "other:1b")]
 )
 def test_the_student_is_scored_on_test_posts_only_and_the_result_saved(
     monkeypatch, tmp_path, capsys, argv, model

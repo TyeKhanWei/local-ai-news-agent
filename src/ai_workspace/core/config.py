@@ -35,9 +35,8 @@ TEACHER_MODEL = "gemma4:12b"
 TEACHER_SINCE = "2026-11-17T00:00:00+00:00"
 TEST_SHARE = 0.2
 VALID_SHARE = 0.1  # watched during training to catch over-learning
-# The small model that learns to label topics like the teacher.
-STUDENT_MODEL = "qwen3.5:0.8b"
-# The same student as Hugging Face weights, which MLX fine-tunes on this Mac.
+# The small model that learns to label topics like the teacher, as Hugging Face weights,
+# which MLX fine-tunes on this Mac.
 STUDENT_WEIGHTS = "Qwen/Qwen3.5-0.8B"
 # LoRA training: 660 steps of 2 examples is three passes over the 440 training examples.
 # One pass at mlx-lm's default rate (1e-5) under-learned: the student then matched the

@@ -1,7 +1,7 @@
 """Measure how often a model gives the test posts the same topic as the teacher.
 
 Usage: uv run scripts/score_student.py [model]
-The model is STUDENT_MODEL in config (qwen3.5:0.8b) unless another installed one is named.
+The model is the fine-tuned student (TUNED_STUDENT_MODEL in config) unless another installed one is named.
 It labels every post since TEACHER_SINCE that it has not labelled yet (labels are saved),
 but only the posts kept apart for testing are scored. The result is saved in evals/results/.
 """
@@ -24,7 +24,7 @@ from ai_workspace.finetune.agreement import (
 
 if len(sys.argv) > 2:
     sys.exit("Usage: uv run scripts/score_student.py [model]")
-model = sys.argv[1] if len(sys.argv) == 2 else config.STUDENT_MODEL
+model = sys.argv[1] if len(sys.argv) == 2 else config.TUNED_STUDENT_MODEL
 config.TOPIC_MODEL = model  # label_topics labels with the topic model
 
 with closing(open_database(config.DATABASE_PATH)) as database:
