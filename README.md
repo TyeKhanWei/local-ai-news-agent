@@ -71,7 +71,7 @@ This sends today's digest to a Discord channel. It needs the channel's webhook a
 scripts/schedule.sh on
 ```
 
-This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. After sending, it unloads the chat model and indexes the new articles for search by meaning, so Kopi can find today's news. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
+This asks macOS to start `scripts/run_daily.py` at the top of every hour while the Mac is awake, and once more when it wakes if an hour was missed. The runner does the steps above on its first start at or after 8:00 and does nothing for the rest of the day, so the Mac does not have to stay on. After sending, it unloads the chat model and indexes the new articles for search by meaning, so Kopi can find today's news. Then it writes the stock report and posts it to the same channel: the figures first, lined up in a code block, then one message per company. The report has its own record of being sent, so if it fails, the next hour tries only the report. The first scheduled report, on 17 Dec 2026, took 42 seconds. `scripts/schedule.sh off` turns it off, and `scripts/schedule.sh status` says which it is. The log is `data/logs/daily.log`.
 
 ## Chat with Kopi in Discord
 
@@ -159,6 +159,12 @@ uv run scripts/stock_report.py
 ```
 
 The watchlist is `WATCHLIST` in `src/ai_workspace/core/config.py`: five AI-related companies (Nvidia, Microsoft, Alphabet, AMD and TSMC). The first script downloads a year of daily closing prices for each from Yahoo Finance's chart data (free and without a key, but unofficial, so once a day) and prints the latest close and how it moved. The second reads a week of news headlines per company from a Google News search feed, with the same feed reader the digest uses, and saves the new ones. The third writes the report to `data/reports/DATE-stocks.md`: a table of figures (day, week, month and year change, and how far below the year's high), then a short summary of each company's headlines by the local model. Every number is calculated by code; the model only summarizes the headlines and is told not to give advice or guess prices. Yahoo fills in a day's close some hours after the market shuts, so a morning report shows the close of two days before.
+
+```bash
+uv run scripts/send_stock_report.py
+```
+
+This posts today's report to Discord, once, as `stock_report.py` saved it in `data/reports/` (as Discord messages, beside the Markdown). The daily run does this itself.
 
 ```bash
 uv run scripts/train_sentiment.py
