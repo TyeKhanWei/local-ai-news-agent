@@ -1,6 +1,6 @@
 # Asking my saved news by meaning: RAG in plain Python on a laptop
 
-November 2026 · Phase 3 of [the roadmap](../ROADMAP.md)
+November 2026 · Phase 3 of [the roadmap](../../ROADMAP.md)
 
 ## The problem
 
@@ -72,6 +72,6 @@ Retrieval was also scored on its own, before any answer is written: did a right 
 
 ## Where it is now
 
-Kopi answers in Discord with RAG since 20 November 2026, and the daily run indexes each day's new articles after sending the digest. Every score above is saved in [`evals/results/`](../evals/results/) and every design choice, with its reason, in [`decisions.md`](decisions.md).
+Kopi answered in Discord with RAG from 20 November 2026. Since 17 December it answers with the personal agent, and RAG is the agent's `search_news` tool: the code still puts the search's source links under the reply. The daily run indexes each day's new articles after sending the digest. How to run every step is in [the RAG guide](../guides/rag.md). Every score above is saved in [`evals/results/`](../../evals/results/) and every design choice, with its reason, in [`decisions.md`](../decisions.md).
 
-Next ideas: a better search for questions about several stories (searching once for each part of the question, or reranking the closest chunks), today's date in the prompt, and a memory of past chats for the personal agent in Phase 6.
+Next ideas: a better search for questions about several stories (searching once for each part of the question, or reranking the closest chunks), and today's date in the prompt. The memory of past chats was built in Phase 6, with the same embed-and-search idea.
