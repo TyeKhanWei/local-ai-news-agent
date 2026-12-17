@@ -1,9 +1,12 @@
 import json
 import runpy
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
-from ai_workspace.core import config, llm, web
+import pytest
+
+from ai_workspace.core import config, llm, web, webhook
 from ai_workspace.core.storage.database import open_database
 from ai_workspace.core.storage.stocks import Headline, save_headlines
 from ai_workspace.stocks import report, sentiment
@@ -52,6 +55,44 @@ def test_prices_news_and_report_run_in_a_row(monkeypatch, tmp_path, capsys):
     [saved] = (tmp_path / "reports").glob("*-stocks.md")
     assert "| Nvidia (NVDA) | 129.00 |" in saved.read_text(encoding="utf-8")
     assert unloaded == [config.EMBED_MODEL, None]  # the embedder, then the chat model
+    [messages] = (tmp_path / "reports").glob("*-stocks.json")
+    first, news = json.loads(messages.read_text(encoding="utf-8"))
+    assert "NVDA     129.00" in first["content"]
+    assert news == {"content": f"## Nvidia (NVDA)\n{report.NO_NEWS}"}
+
+
+def test_the_report_is_posted_once_and_a_stopped_send_resumes(
+    monkeypatch, tmp_path, capsys
+):
+    today = date.today().isoformat()
+    (tmp_path / "reports").mkdir()
+    messages = [{"content": "figures"}, {"content": "nvidia"}, {"content": "amd"}]
+    (tmp_path / "reports" / f"{today}-stocks.json").write_text(json.dumps(messages))
+    monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
+    monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
+    posted = []
+
+    def stops_after_one(batch):
+        posted.append(batch[0]["content"])
+        yield 1
+        raise TimeoutError("Discord timed out")
+
+    def sends_all(batch):
+        for message in batch:
+            posted.append(message["content"])
+            yield len(posted)
+
+    monkeypatch.setattr(webhook, "send_to_discord", stops_after_one)
+    with pytest.raises(TimeoutError):
+        runpy.run_path(str(SCRIPTS / "send_stock_report.py"), run_name="__main__")
+    monkeypatch.setattr(webhook, "send_to_discord", sends_all)
+    for _ in range(2):
+        runpy.run_path(str(SCRIPTS / "send_stock_report.py"), run_name="__main__")
+
+    assert posted == ["figures", "nvidia", "amd"]  # nothing twice
+    out = capsys.readouterr().out
+    assert "Messages: 3, resumed after message 1" in out
+    assert f"The stock report for {today} was already sent." in out
 
 
 def test_the_sentiment_model_is_trained_and_scored_on_test_headlines(

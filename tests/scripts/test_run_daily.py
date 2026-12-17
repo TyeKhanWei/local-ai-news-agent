@@ -7,6 +7,8 @@ import pytest
 from ai_workspace.core import config, llm, webhook
 from ai_workspace.digest import brief, compose, fetch, summarize, topics
 from ai_workspace.rag import chunks
+from ai_workspace.stocks import news, prices, report, sentiment
+from ai_workspace.stocks.figures import calculate
 
 SCRIPT = str(Path(__file__).parents[2] / "scripts" / "run_daily.py")
 
@@ -51,8 +53,25 @@ def steps(monkeypatch, tmp_path):
         ran.append("index")
         return iter(())
 
+    def fake_prices(_database):
+        ran.append("prices")
+        return []
+
+    def fake_stock_news(_database):
+        ran.append("stock news")
+        return []
+
+    def fake_rows(_database, _report_date, _centroids):
+        ran.append("report")
+        return [("Nvidia", calculate("NVDA", [("2026-12-16", 1.0)]), "News.")]
+
     monkeypatch.setattr(config, "DATABASE_PATH", tmp_path / "news.db")
     monkeypatch.setattr(config, "DIGEST_DIR", tmp_path / "digests")
+    monkeypatch.setattr(config, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(prices, "fetch_prices", fake_prices)
+    monkeypatch.setattr(news, "fetch_stock_news", fake_stock_news)
+    monkeypatch.setattr(sentiment, "embed_headlines", lambda _database: 0)
+    monkeypatch.setattr(report, "report_rows", fake_rows)
     monkeypatch.setattr(fetch, "fetch_news", fake_fetch)
     monkeypatch.setattr(summarize, "summarize_news", fake_summarize)
     monkeypatch.setattr(topics, "label_topics", fake_label)
@@ -84,8 +103,33 @@ def test_the_steps_run_in_order_and_only_once_a_day(steps, monkeypatch):
             "send 1",
             f"unload {config.MODEL}",
             "index",
+            "prices",
+            "stock news",
+            f"unload {config.EMBED_MODEL}",
+            "report",
+            f"unload {config.MODEL}",
+            "send 2",  # the figures, then Nvidia's news
         ]
     )
+
+
+def test_a_failed_stock_report_is_tried_again_without_the_digest(steps, monkeypatch):
+    monkeypatch.setattr(config, "DIGEST_EARLIEST_HOUR", 0)
+
+    def stock_news_fails(_database):
+        steps.append("stock news")
+        raise TimeoutError("feed timed out")
+
+    monkeypatch.setattr(news, "fetch_stock_news", stock_news_fails)
+    with pytest.raises(TimeoutError):
+        runpy.run_path(SCRIPT, run_name="__main__")
+    steps.clear()
+    monkeypatch.setattr(news, "fetch_stock_news", lambda _database: [])
+
+    runpy.run_path(SCRIPT, run_name="__main__")
+
+    assert steps[0] == "prices"  # the digest was sent, so only the report runs
+    assert steps[-1] == "send 2"
 
 
 def test_nothing_runs_before_the_earliest_hour(steps, monkeypatch):

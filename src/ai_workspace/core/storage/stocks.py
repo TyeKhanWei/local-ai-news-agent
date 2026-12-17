@@ -150,3 +150,41 @@ def headline_vectors(
         "SELECT url, symbol, vector FROM headline_vectors WHERE model = ?", (model,)
     )
     return {(url, symbol): vector_from_bytes(data) for url, symbol, data in rows}
+
+
+def stock_report_posted(database: sqlite3.Connection, report_date: str) -> int:
+    """Return how many of the day's report messages Discord has accepted so far."""
+    row = database.execute(
+        "SELECT posted FROM sent_stock_reports WHERE report_date = ?", (report_date,)
+    ).fetchone()
+    return row[0] if row else 0
+
+
+def save_stock_report_posted(
+    database: sqlite3.Connection, report_date: str, posted: int
+) -> None:
+    """Record how many of the day's report messages are posted, right after each one."""
+    with database:
+        database.execute(
+            "INSERT INTO sent_stock_reports (report_date, posted) VALUES (?, ?)"
+            " ON CONFLICT (report_date) DO UPDATE SET posted = excluded.posted",
+            (report_date, posted),
+        )
+
+
+def mark_stock_report_sent(database: sqlite3.Connection, report_date: str) -> None:
+    """Record that every message of the day's report is posted."""
+    with database:
+        database.execute(
+            "INSERT INTO sent_stock_reports (report_date, posted, sent) VALUES (?, 0, 1)"
+            " ON CONFLICT (report_date) DO UPDATE SET sent = 1",
+            (report_date,),
+        )
+
+
+def stock_report_was_sent(database: sqlite3.Connection, report_date: str) -> bool:
+    """Say whether the day's report has been posted in full."""
+    row = database.execute(
+        "SELECT sent FROM sent_stock_reports WHERE report_date = ?", (report_date,)
+    ).fetchone()
+    return bool(row and row[0])

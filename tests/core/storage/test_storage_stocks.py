@@ -62,3 +62,22 @@ def test_sentiments_and_vectors_are_kept_per_model_and_missing_ones_are_found(da
 def test_only_the_two_headline_tables_can_be_asked_for(database):
     with pytest.raises(ValueError, match="not a per-headline table"):
         headlines_without(database, "articles; DROP TABLE prices", "gemma")
+
+
+def test_a_report_is_sent_only_once_every_message_is_posted(database):
+    from ai_workspace.core.storage.stocks import (
+        mark_stock_report_sent,
+        save_stock_report_posted,
+        stock_report_posted,
+        stock_report_was_sent,
+    )
+
+    assert stock_report_posted(database, "2026-12-17") == 0
+    save_stock_report_posted(database, "2026-12-17", 1)
+    save_stock_report_posted(database, "2026-12-17", 2)
+
+    assert stock_report_posted(database, "2026-12-17") == 2
+    assert not stock_report_was_sent(database, "2026-12-17")
+    mark_stock_report_sent(database, "2026-12-17")
+    assert stock_report_was_sent(database, "2026-12-17")
+    assert not stock_report_was_sent(database, "2026-12-18")

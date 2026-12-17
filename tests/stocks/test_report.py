@@ -43,7 +43,9 @@ def test_the_report_shows_the_figures_then_the_news(monkeypatch, database):
     monkeypatch.setattr(config, "WATCHLIST", {"NVDA": "Nvidia"})
     save_prices(database, "NVDA", [("2026-12-15", 100.0), ("2026-12-16", 110.0)])
 
-    text = report.make_report(database, "2026-12-16", {})
+    text = report.render_report(
+        "2026-12-16", report.report_rows(database, "2026-12-16", {})
+    )
 
     assert text.startswith("# Stock report · 2026-12-16\n")
     assert "| Nvidia (NVDA) | 110.00 | +10.0% | n/a | n/a | n/a | 0.0% |" in text
@@ -76,7 +78,7 @@ def test_the_news_ends_with_the_mood_of_the_weeks_headlines(monkeypatch, databas
         "neutral": [-1.0, -1.0],
     }
 
-    text = report.make_report(database, "2026-12-16", centroids)
+    [(_, _, text)] = report.report_rows(database, "2026-12-16", centroids)
 
     assert (
         "Chips.\n\nHeadline mood, by the sentiment model: 1 positive, 1 negative, 0 neutral (of 2 this week)."
@@ -90,3 +92,22 @@ def test_the_latest_report_is_the_newest_file(tmp_path):
     (tmp_path / "2026-12-16-stocks.md").write_text("new")
 
     assert report.latest_report(tmp_path) == "new"
+
+
+def test_the_discord_report_lines_up_the_figures_in_a_code_block():
+    up = calculate("NVDA", [("2026-12-15", 100.0), ("2026-12-16", 110.0)])
+    down = calculate("AMD", [("2026-12-15", 100.0), ("2026-12-16", 90.0)])
+
+    messages = report.discord_messages(
+        "2026-12-16", [("Nvidia", up, "Chips."), ("AMD", down, "x" * 3000)]
+    )
+
+    first = messages[0]["content"].splitlines()
+    assert first[0] == "# 📈 Stock report · 2026-12-16"
+    assert first[1] == "```"
+    assert first[3] == "NVDA     110.00  +10.0%     n/a     n/a     n/a      0.0%"
+    assert first[4] == "AMD       90.00  -10.0%     n/a     n/a     n/a     10.0%"
+    assert len(first[2]) == len(first[3])  # the columns line up
+    assert first[6].startswith("-# Closing prices up to 2026-12-16")
+    assert messages[1] == {"content": "## Nvidia (NVDA)\nChips."}
+    assert len(messages[2]["content"]) == report.DISCORD_LIMIT

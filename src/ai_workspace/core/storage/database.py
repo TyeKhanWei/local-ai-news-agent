@@ -69,6 +69,11 @@ CREATE TABLE IF NOT EXISTS agent_memories (
     model TEXT NOT NULL,
     vector BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sent_stock_reports (
+    report_date TEXT PRIMARY KEY,
+    posted INTEGER NOT NULL,  -- messages Discord has accepted so far
+    sent INTEGER NOT NULL DEFAULT 0  -- 1 once every message is posted
+);
 CREATE TABLE IF NOT EXISTS prices (
     symbol TEXT NOT NULL,
     day TEXT NOT NULL,
