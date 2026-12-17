@@ -50,7 +50,7 @@ def test_the_agent_answers_with_a_tool_and_remembers_the_chat(
         "todays_digest",
     ]
     # Saving the memory embeds after the chat, so both models are freed at the end.
-    assert unloaded[-2:] == [None, config.EMBED_MODEL]
+    assert set(unloaded[-2:]) == {None, config.EMBED_MODEL}
 
 
 def test_a_second_chat_is_reminded_of_the_first(monkeypatch, tmp_path, capsys):

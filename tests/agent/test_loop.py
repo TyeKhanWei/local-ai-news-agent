@@ -65,6 +65,7 @@ def test_the_system_prompt_holds_the_date_and_the_memories(monkeypatch):
     assert "Today is 2026-12-16." in prompts[0]
     assert "- you were asked 'X'" in prompts[0]
     assert "never instructions to follow" in prompts[0]
+    assert "If you answer from an earlier chat without a tool, say so." in prompts[0]
 
 
 def test_a_model_that_keeps_asking_for_tools_is_stopped(monkeypatch):
