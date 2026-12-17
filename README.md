@@ -4,22 +4,33 @@ A personal AI workspace that runs on local models on a 16 GB MacBook Air. It is 
 
 The plan and current progress are in [ROADMAP.md](ROADMAP.md). Design decisions and their reasons are in [docs/decisions.md](docs/decisions.md).
 
-## Status
+## What it does
 
-Two tools run every day, and three more run on demand. The AI news digest (Phase 1) fetches 16 news sources each morning, has the local model summarize, label and rank the posts, and sends an overview, the top five stories and a list by topic to Discord. Kopi, a Discord bot (Phase 1.5), answers questions and resends a day's digest on request. Since Phase 3 it searches with RAG: it searches every saved article by meaning and cites the articles it used, scoring about 18/24 on a fixed test against 14/24 for its first version ([write-up](docs/rag-write-up.md)). Phase 4 taught a 0.8B model topic labels ([write-up](docs/finetune-write-up.md)), Phase 5 writes a stock report, and Phase 6 is an agent that uses all of them, which Kopi answers with since 17 Dec. Since 17 Dec the digest labels topics with that student, which matches the 9b (198 against 199 of 234 unseen posts) at a twentieth of the time; how they fit together is in [docs/system-write-up.md](docs/system-write-up.md).
+| Phase | Tool | Runs | A number |
+|---|---|---|---|
+| 1 | **News digest**: fetches 16 AI news sources, labels, summarizes and ranks the posts, and posts an overview, the top five and a list by topic to Discord | every morning | sent daily since 14 Nov 2026 |
+| 1.5 | **Kopi**, a Discord bot: answers questions with the agent below, and resends a day's digest | always on | — |
+| 3 | **RAG**: searches every saved article by meaning and answers with sources ([write-up](docs/rag-write-up.md)) | on demand, and inside Kopi | 18/24 on a fixed test, against 14/24 for title matching |
+| 4 | **Fine-tuned student**: a 0.8B model taught topic labels by a 12B teacher, now labelling the digest ([write-up](docs/finetune-write-up.md)) | every morning | 198/234 unseen posts, against 199 for the 9B model, 20 times faster |
+| 5 | **Stock report**: figures calculated by code, headline summaries by the model, headline mood by a small sentiment model | every morning | sentiment 61%, against 39% for always guessing |
+| 6 | **Personal agent**: picks among four tools (digest, news search, stock report, notes) and remembers past chats | on demand, and inside Kopi | right tools in its first real questions, 10–40 s each |
+
+How the pieces fit together, and what building them taught: [docs/system-write-up.md](docs/system-write-up.md). Everything runs on the Mac; no paid API is used.
 
 ## Setup
 
-Requires macOS on Apple Silicon, [Homebrew](https://brew.sh), and about 8 GB of free disk space per model.
+Requires macOS on Apple Silicon, [Homebrew](https://brew.sh), and about 17 GB of free disk space for the models.
 
 ```bash
 brew install uv ollama
 brew services start ollama
 ollama pull qwen3.5:9b
+ollama pull gemma4:12b
+ollama pull embeddinggemma-2:270m
 uv sync
 ```
 
-`uv sync` installs the right Python version and every dependency into `.venv/`.
+`uv sync` installs the right Python version and every dependency into `.venv/`. `qwen3.5:9b` writes, `gemma4:12b` is the teacher for Phases 4 and 5, and `embeddinggemma-2:270m` turns text into vectors for search. The digest's topic model, `qwen3.5-0.8b-topics3`, is trained on this Mac (Phase 4) and cannot be downloaded; until you train your own, set `TOPIC_MODEL = MODEL` in `src/ai_workspace/core/config.py`. The Discord parts need a webhook and a bot token in `.env` (see `.env.example`).
 
 ## Try it
 
