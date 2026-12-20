@@ -16,7 +16,7 @@ requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.ruff.lint]
-# Each group enforces a rule from CLAUDE.md.
+# Each group enforces one of the project's code rules.
 select = [
     "E", "W",  # style errors and warnings
     "F",       # unused imports and variables, undefined names

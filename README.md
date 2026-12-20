@@ -2,12 +2,20 @@
 
 A personal AI workspace that runs entirely on local models on a 16 GB MacBook Air, with no paid API. It was built in phases, each one a tool for daily use: an AI news digest, a Discord bot, search over saved news (RAG), a fine-tuned small model, a stock report and a personal agent.
 
-- **The plan and progress:** [ROADMAP.md](ROADMAP.md)
+**Highlights**
+
+- **Everything runs on a laptop.** Open models through Ollama, one at a time, in 16 GB of memory.
+- **Everything is measured.** Each tool was scored on a fixed test before and after each change, and every score is kept in `evals/results/`.
+- **Plain Python, no frameworks.** RAG, the agent loop and the sentiment model are each short enough to read in one sitting.
+- **A 0.8B model taught by a 12B one** labels topics as well as a 9B model, 20 times faster.
+
 - **How to run each tool:** [the guides](docs/README.md#guides)
 - **What each phase taught, with numbers:** [the write-ups](docs/README.md#write-ups), starting with [how the whole system fits together](docs/write-ups/system.md)
 - **Every design choice and its reason:** [docs/decisions.md](docs/decisions.md)
 
 ## What it does
+
+Phase 2 was a portfolio site and moved to its own project, so the numbering skips it.
 
 | Phase | Tool | Runs | A number |
 |---|---|---|---|
@@ -34,8 +42,8 @@ cp .env.example .env
 
 - `uv sync` installs the right Python version and every dependency into `.venv/`.
 - **The models:** `qwen3.5:9b` writes, `gemma4:12b` is the teacher for Phases 4 and 5, and `embeddinggemma-2:270m` turns text into vectors for search. Ollama keeps them in `~/.ollama/models`, never in this folder.
-- **The topic model** of the digest, `qwen3.5-0.8b-topics3`, is trained on this Mac ([guide](docs/guides/fine-tuning.md)) and cannot be downloaded. Until you train your own, set `TOPIC_MODEL = MODEL` in `src/ai_workspace/core/config.py`.
-- **Discord:** fill in the webhook address and the bot token in `.env`; the file explains where to find each. It stays out of Git.
+- **The topic model** of the digest, `qwen3.5-0.8b-topics3`, is trained on your own Mac ([guide](docs/guides/fine-tuning.md)) and cannot be downloaded. Until you train your own, set `TOPIC_MODEL = MODEL` in `src/ai_workspace/core/config.py`.
+- **Discord is optional.** Every step runs without it; only sending the digest and the report, and Kopi, need it. To use it, fill in the webhook address and the bot token in `.env`; the file explains where to find each. It stays out of Git.
 
 Check that a model answers:
 
@@ -83,7 +91,7 @@ Run each with `uv run scripts/<name>`. The guides explain each one in full.
 | Stocks | `send_stock_report.py` | Posts the report to Discord, once |
 | Agent | `agent.py "question"` | Asks the agent in the terminal |
 
-Three shell scripts run without `uv run`: `scripts/schedule.sh` and `scripts/kopi.sh` turn the background jobs on and off, and `scripts/check.sh` runs the checks.
+Four shell scripts run without `uv run`: `scripts/schedule.sh` and `scripts/kopi.sh` turn the background jobs on and off, `scripts/check.sh` runs the checks, and `scripts/export_public.sh <folder>` makes the public copy of the repository (private notes left out, commit addresses and time zones hidden).
 
 ## Checks
 
@@ -103,8 +111,7 @@ This runs the formatter and linter (ruff), the type checker (pyright), the unuse
 | `evals/` | The test questions and every recorded score |
 | `docs/` | The guides, the write-ups and the decisions ([index](docs/README.md)) |
 | `data/` | The local database, saved digests, stock reports, fine-tuning files and the agent's notes. Created on first run and kept out of Git. |
-| `.claude/` | Settings, a format hook and skills for working on this project with Claude Code |
 
 ## Licence
 
-[MIT](LICENSE): use, change and share the code freely, keeping the copyright notice. The news, prices and headlines the tools download belong to their publishers and are never part of this repository.
+[MIT](LICENSE): use, change and share the code freely, keeping the copyright notice. The news, prices and headlines the tools download belong to their publishers and stay out of this repository; only the test results in `evals/` quote article titles and links, to show what each answer was built from.

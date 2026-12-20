@@ -1,6 +1,6 @@
 # Asking my saved news by meaning: RAG in plain Python on a laptop
 
-November 2026 · Phase 3 of [the roadmap](../../ROADMAP.md)
+November 2026 · Phase 3 of the workspace
 
 ## The problem
 

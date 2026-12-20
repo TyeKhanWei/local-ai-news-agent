@@ -30,6 +30,7 @@ One dated line per decision, with its reason, grouped by area. Within an area th
 - 2026-12-17 — The documentation is split by reader. The README is the front page (what it does, setup, every script in one table); `docs/guides/` has one page per tool on how to run it; `docs/write-ups/` has what each phase taught, with numbers; this file is grouped by area. The README had grown to 217 lines, mixing a visitor's overview with a manual for every script.
 
 - 2026-12-17 — The code is released under the MIT licence, chosen by the owner: it is the most common open-source licence, short and permissive, which suits a portfolio project others may learn from. The copyright line names the GitHub account, not a personal name or address.
+- 2026-12-20 — The public repository is an export, made by `scripts/export_public.sh`, not this repository itself. Every commit is kept, but `CLAUDE.md` (instructions for AI assistants, with notes on how the owner works), `ROADMAP.md` (the working plan) and `.claude/` are removed from all of them, every commit's address becomes GitHub's noreply address, and commit times are stored in UTC so they show no time zone. The export gives the same commits every time, so publishing new work is an ordinary push. The private repository stays the place where work happens.
 
 ## Models
 

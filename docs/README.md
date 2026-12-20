@@ -30,6 +30,4 @@ What each phase set out to do, what was measured, what did not work and what it 
 
 ## Where else to look
 
-- [ROADMAP.md](../ROADMAP.md): the plan, what is done and where work stopped.
 - [`evals/`](../evals/): the test questions and every recorded score, with its model and settings.
-- [CLAUDE.md](../CLAUDE.md): the rules this project is built by, written for AI assistants but readable by anyone.

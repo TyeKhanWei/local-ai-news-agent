@@ -7,7 +7,7 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Secrets: real values never go into Git (see CLAUDE.md)
+# Secrets: real values never go into Git
 .env
 .env.*
 !.env.example
