@@ -1,0 +1,16 @@
+#!/bin/bash
+# Looks for leaked keys in what is about to be committed. A find stops the commit.
+# A false alarm: put the comment betterleaks:allow on that line.
+set -o pipefail
+
+if ! command -v betterleaks >/dev/null; then
+    echo "WARNING: this commit was NOT scanned for keys. Install the scanner: brew install betterleaks" >&2
+    exit 0
+fi
+export BETTERLEAKS_CONFIG="$(dirname "$0")/betterleaks.toml"
+# Version 2 reads the change itself. Version 1 has its own command for this.
+if betterleaks stdin --help 2>&1 | grep -q -- --git-diff; then
+    git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact
+else
+    betterleaks git --pre-commit --staged --redact --verbose
+fi || { echo "The key scan stopped this commit." >&2; exit 1; }

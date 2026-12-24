@@ -31,6 +31,7 @@ One dated line per decision, with its reason, grouped by area. Within an area th
 
 - 2026-12-17 — The code is released under the MIT licence, chosen by the owner: it is the most common open-source licence, short and permissive, which suits a portfolio project others may learn from. The copyright line names the GitHub account, not a personal name or address.
 - 2026-12-20 — The public repository is an export, made by `scripts/export_public.sh`, not this repository itself. Every commit is kept, but `CLAUDE.md` (instructions for AI assistants, with notes on how the owner works), `ROADMAP.md` (the working plan) and `.claude/` are removed from all of them, every commit's address becomes GitHub's noreply address, and commit times are stored in UTC so they show no time zone. The export gives the same commits every time, so publishing new work is an ordinary push. The private repository stays the place where work happens.
+- 2026-12-24 — Every commit is scanned for leaked keys by Betterleaks (MIT, by the author of gitleaks), through the Git hook `.githooks/pre-commit`. This repository has a public copy, and a key that was public for one minute must be replaced, so the check has to come before the commit. A test with made-up keys showed that Betterleaks 1.10 does not know Discord webhooks at all and misses a bot token written straight into Python code. Those are the two keys this project has, so `.githooks/betterleaks.toml` adds a rule for each. The whole history was scanned with these rules on the same day: 82 commits, nothing found.
 
 ## Models
 

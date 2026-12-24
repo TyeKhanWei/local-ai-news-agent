@@ -101,6 +101,13 @@ scripts/check.sh
 
 This runs the formatter and linter (ruff), the type checker (pyright), the unused-code finder (vulture) and the tests (pytest), and stops at the first failure. Everything must pass before a change counts as done. Model scores are not part of it: they are run by hand and saved in `evals/results/`.
 
+Every commit is also scanned for leaked keys with [Betterleaks](https://github.com/betterleaks/betterleaks), and a find stops the commit. A new clone needs this switched on once:
+
+```bash
+brew install betterleaks
+git config core.hooksPath .githooks
+```
+
 ## Layout
 
 | Path | Contents |
